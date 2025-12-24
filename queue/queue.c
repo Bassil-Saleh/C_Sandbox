@@ -9,7 +9,11 @@ queue queue_init() {
     return new;
 }
 
-void queue_destroy(queue) {}
+void queue_destroy(queue q) {
+    while (q.left) {
+        queue_pop(q);
+    }
+}
 
 void queue_push(queue q, node_val val) {
     queue_node* new = malloc(sizeof(queue_node));
@@ -43,6 +47,7 @@ node_val queue_pop(queue q) {
         free(temp);
         temp = nullptr;
         if (!q.left) {
+            // Queue is now empty
             q.right = q.left;
         }
     }
