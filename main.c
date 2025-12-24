@@ -10,9 +10,10 @@ int main(void) {
         node_val val = { .id = A[i] };
         stack_push(&my_stack, val);
     }
-    for (size_t i = 0; i < len; ++i) {
-        node_val val = stack_pop(&my_stack);
-        printf("val.id = %d\n", val.id);
-    }
+    // for (size_t i = 0; i < len; ++i) {
+    //     node_val val = stack_pop(&my_stack);
+    //     printf("val.id = %d\n", val.id);
+    // }
+    stack_destroy(my_stack);
     return EXIT_SUCCESS;
 }

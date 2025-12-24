@@ -6,6 +6,8 @@ stack_node* stack_init() {
 }
 
 void stack_push(stack_node** top, node_val val) {
+    /* Push a value on the stack and update the 
+    ** address of the top of the stack accordingly. */
     if (top) {
         stack_node* new = malloc(sizeof(stack_node));
         // Allocation failed
@@ -22,6 +24,9 @@ void stack_push(stack_node** top, node_val val) {
 }
 
 node_val stack_pop(stack_node** top) {
+    /* Pop a value off the stack and update the 
+    ** address of the top of the stack accordingly,
+    ** then return said value. */
     node_val ret = { };
     if (top) {
         if (*top) {
@@ -41,6 +46,7 @@ node_val stack_pop(stack_node** top) {
 }
 
 void stack_destroy(stack_node* top) {
+    /* Destroy a stack given the address to its top. */
     while (top) {
         stack_pop(&top);
     }
