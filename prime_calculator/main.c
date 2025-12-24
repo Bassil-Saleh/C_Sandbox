@@ -60,7 +60,10 @@ int main(int argc, char* argv[argc+1]) {
         return EXIT_FAILURE;
     }
     size_t n = read_stop(argv[1], strlen(argv[1]));
-    fprintf(stdout, "%zu\n", n);
-    // sieve_of_eratosthenes(64);
+    if (!n) {
+        fprintf(stderr, "main: <stop> must be an integer > 0\n");
+        return EXIT_FAILURE;
+    }
+    sieve_of_eratosthenes(n);
     return EXIT_SUCCESS;
 }
