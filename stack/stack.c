@@ -14,6 +14,8 @@ void stack_push(stack_node** top, node_val val) {
         if (!new) return;
         // Allocation succeeded
         new->val = val;
+        new->next = nullptr;
+        new->prev = nullptr;
         if (*top) {
             // Stack is not empty
             (*top)->next = new;
