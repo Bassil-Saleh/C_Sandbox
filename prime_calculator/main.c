@@ -4,15 +4,38 @@
 #include <ctype.h>
 
 void sieve_of_eratosthenes(size_t stop) {
+    if ((stop+1) < stop) {
+        fprintf(stderr, "sieve_of_eratosthenes: overflow detected\n");
+        return;
+    }
     size_t n = stop + 1; // Array is zero-indexed
     unsigned char* A = malloc(n);
-    if (!A) return;
+    if (!A) {
+        fprintf(stderr, "sieve_of_eratosthenes: malloc() failed\n");
+        return;
+    }
     memset(A, 1, n);
     for (size_t i = 2; i < n; ++i) {
         if (A[i]) {
-            for (size_t j = i*i; j < n; j += i) {
-                A[j] = 0;
+            size_t temp = i*i;
+            if (i && (temp / i != i)) {
+                fprintf(stderr, "sieve_of_eratosthenes: overflow detected while computing primes\n");
+                free(A);
+                return;
             }
+            size_t j = i*i;
+            while (j < n) {
+                A[j] = 0;
+                if ((j + i) < j) {
+                    fprintf(stderr, "sieve_of_eratosthenes: overflow detected while computing primes\n");
+                    free(A);
+                    return;
+                }
+                j += i;
+            }
+            // for (size_t j = i*i; j < n; j += i) {
+            //     A[j] = 0;
+            // }
         }
     }
     for (size_t i = 2; i < n; ++i) {
