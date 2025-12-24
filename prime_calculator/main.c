@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 void sieve_of_eratosthenes(size_t stop) {
     size_t n = stop + 1; // Array is zero-indexed
@@ -16,13 +17,50 @@ void sieve_of_eratosthenes(size_t stop) {
     }
     for (size_t i = 2; i < n; ++i) {
         if (A[i]) {
-            printf("%zu\n", i);
+            fprintf(stdout, "%zu\n", i);
         }
     }
     free(A);
 }
 
-int main(void) {
-    sieve_of_eratosthenes(64);
+size_t read_stop(char* str, size_t len) {
+    size_t ret = 0;
+    if (str) {
+        for (size_t i = 0; i < len; ++i) {
+            char c = str[i];
+            if (!c) break;
+            if (!isdigit(c)) {
+                fprintf(stderr, "read_stop: str should only contain base-10 digits (0 to 9)\n");
+                ret = 0;
+                return ret;
+            }
+            size_t temp = ret * 10;
+            if (ret && (temp / ret != 10)) {
+                fprintf(stderr, "read_stop: overflow detected when converting str into a size_t value\n");
+                ret = 0;
+                return ret;
+            }
+            ret *= 10;
+            temp = c - '0';
+            if ((ret+temp) < ret) {
+                fprintf(stderr, "read_stop: overflow detected when converting str into a size_t value\n");
+                ret = 0;
+                return ret;
+            }
+            ret += temp;
+        }
+    }
+    return ret;
+}
+
+int main(int argc, char* argv[argc+1]) {
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <stop>\n", argv[0]);
+        fprintf(stderr, "Where <stop> is the highest number where the calculation should halt\n");
+        return EXIT_FAILURE;
+    }
+    size_t n = read_stop(argv[1], strlen(argv[1]));
+    fprintf(stdout, "%zu\n", n);
+    // sieve_of_eratosthenes(64);
     return EXIT_SUCCESS;
 }
