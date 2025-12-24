@@ -12,10 +12,6 @@ void test1() {
         node_val val = { .id = A[i] };
         stack_push(&my_stack, val);
     }
-    // for (size_t i = 0; i < len; ++i) {
-    //     node_val val = stack_pop(&my_stack);
-    //     printf("val.id = %d\n", val.id);
-    // }
     stack_destroy(my_stack);
     printf("test1 done\n");
 }
@@ -47,9 +43,48 @@ void test3() {
     printf("test3 done\n");
 }
 
+void test4() {
+    printf("in test4...\n");
+    /* Push some values, then pop some values, 
+    ** then push some more, then pop more values 
+    ** than there are on the stack. */
+    int A[] = { 3, 1, 4, 1, 5, };
+    int B[] = { 6, 7, 9, };
+    size_t len_A = (sizeof(A))/(sizeof(A[0]));
+    size_t len_B = (sizeof(B))/(sizeof(B[0]));
+    stack_node* my_stack = stack_init();
+    for (size_t i = 0; i < len_A; ++i) {
+        node_val val = { .id = A[i] };
+        stack_push(&my_stack, val);
+    }
+    for (size_t i = 0; i < len_A-3; ++i) {
+        node_val val = stack_pop(&my_stack);
+        printf("val.id = %d\n", val.id);
+    }
+    for (size_t i = 0; i < len_B; ++i) {
+        node_val val = { .id = B[i] };
+        stack_push(&my_stack, val);
+    }
+    for (size_t i = 0; i < len_A+3; ++i) {
+        node_val val = stack_pop(&my_stack);
+        printf("val.id = %d\n", val.id);
+    }
+    printf("test4 done\n");
+}
+
+void test5() {
+    /* Try to destroy an empty stack. */
+    printf("in test5...\n");
+    stack_node* my_stack = stack_init();
+    stack_destroy(my_stack);
+    printf("test5 done\n");
+}
+
 int main(void) {
     test1();
     test2();
     test3();
+    test4();
+    test5();
     return EXIT_SUCCESS;
 }
