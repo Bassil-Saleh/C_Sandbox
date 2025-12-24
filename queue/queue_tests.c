@@ -85,3 +85,16 @@ void queue_test4() {
 
     printf("queue_test4 done\n");
 }
+
+void queue_test5() {
+    /* Try to pop from an empty queue. */
+    printf("in queue_test5...\n");
+
+    queue my_queue = queue_init();
+    node_val val = queue_pop(&my_queue);
+    printf("val.id = %d\n", val.id);
+    val = queue_pop(&my_queue);
+    printf("val.id = %d\n", val.id);
+
+    printf("queue_test5 done\n");
+}
