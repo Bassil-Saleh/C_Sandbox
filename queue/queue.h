@@ -20,7 +20,7 @@ struct queue {
 
 queue queue_init();
 void queue_destroy(queue);
-void queue_push(queue, node_val);
-node_val queue_pop(queue);
+void queue_push(queue*, node_val);
+node_val queue_pop(queue*);
 
 #endif
