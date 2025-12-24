@@ -1,5 +1,5 @@
 #ifndef INCLUDE_STACK
-#define INCLUDE_STACK
+#define INCLUDE_STACK 1
 typedef struct node_val node_val;
 struct node_val {
     int id;
