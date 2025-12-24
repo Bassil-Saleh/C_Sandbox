@@ -13,8 +13,8 @@ struct stack_node {
 };
 
 stack_node* stack_init();
-void stack_push(stack_node* top, node_val val);
-node_val stack_pop(stack_node* top);
+void stack_push(stack_node** top, node_val val);
+node_val stack_pop(stack_node** top);
 void stack_destroy(stack_node* top);
 
 #endif
