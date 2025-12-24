@@ -33,9 +33,6 @@ void sieve_of_eratosthenes(size_t stop) {
                 }
                 j += i;
             }
-            // for (size_t j = i*i; j < n; j += i) {
-            //     A[j] = 0;
-            // }
         }
     }
     for (size_t i = 2; i < n; ++i) {
