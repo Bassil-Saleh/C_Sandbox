@@ -5,5 +5,8 @@
 
 int main(void) {
     queue_test1();
+    queue_test2();
+    queue_test3();
+    queue_test4();
     return EXIT_SUCCESS;
 }
