@@ -31,3 +31,15 @@ void destroy_hashmap_node(hashmap_node* node) {
         node = nullptr;
     }
 }
+
+hashmap init_hashmap(size_t max_len) {
+    hashmap new = { };
+    if (max_len) {
+        new.array = malloc(max_len * sizeof(hashmap_node*));
+        // Allocation failed
+        if (!new.array) return new;
+        // Allocation succeeded
+        new.array_len = max_len;
+    }
+    return new;
+}

@@ -20,4 +20,6 @@ struct hashmap {
 hashmap_node* init_hashmap_node(node_data);
 void destroy_hashmap_node(hashmap_node*);
 
+hashmap init_hashmap(size_t);
+
 #endif
