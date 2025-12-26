@@ -136,3 +136,33 @@ void hashmap_remove(hashmap* map, node_data data, size_t (*hash)(node_data d, si
         // Requested value not found
     }
 }
+
+void destroy_hashmap(hashmap* map) {
+    if (map && map->array && map->array_len) {
+        for (size_t i = 0; i < map->array_len; ++i) {
+            hashmap_node* current = map->array[i];
+            while (current) {
+                hashmap_node* temp = current;
+                current = current->next;
+                destroy_hashmap_node(temp);
+                temp = nullptr;
+            }
+            free(map->array);
+            map->array = nullptr;
+            map->array_len = 0;
+        }
+    }
+    // if (map.array && map.array_len) {
+    //     for (size_t i = 0; i < map.array_len; ++i) {
+    //         hashmap_node* current = map.array[i];
+    //         while (current) {
+    //             hashmap_node* temp = current;
+    //             current = current->next;
+    //             destroy_hashmap_node(temp);
+    //             temp = nullptr;
+    //         }
+    //     }
+    //     free(map.array);
+    //     map.array_len = 0;
+    // }
+}

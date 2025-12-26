@@ -21,6 +21,7 @@ hashmap_node* init_hashmap_node(node_data);
 void destroy_hashmap_node(hashmap_node*);
 
 hashmap init_hashmap(size_t);
+void destroy_hashmap(hashmap*);
 
 void hashmap_insert(hashmap*, node_data, size_t(*hash)(node_data, size_t));
 node_data hashmap_get(hashmap*, node_data, size_t(*hash)(node_data, size_t), bool(*compare)(node_data, node_data));
