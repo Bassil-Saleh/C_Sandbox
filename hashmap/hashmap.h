@@ -22,4 +22,6 @@ void destroy_hashmap_node(hashmap_node*);
 
 hashmap init_hashmap(size_t);
 
+void hashmap_insert(hashmap*, node_data, size_t(*hash)(node_data, size_t));
+
 #endif

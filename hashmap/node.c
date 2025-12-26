@@ -2,14 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-node_data* init_node_data(char* str, size_t str_len) {
+node_data* init_node_data(node_data data) {
     node_data* new = nullptr;
-    if (str && str_len) {
+    if (data.str && data.str_len) {
         new = malloc(sizeof(node_data));
         // Allocation failed
         if (!new) return new;
         // Allocation succeeded
-        new->str = malloc(str_len * sizeof(char));
+        new->str = malloc(data.str_len * sizeof(char));
         if (!(new->str)) {
             // Allocation failed
             free(new);
@@ -17,16 +17,42 @@ node_data* init_node_data(char* str, size_t str_len) {
             return new;
         }
         // Allocation succeeded
-        memset(new->str, 0, str_len);
-        for (size_t i = 0; i < str_len; ++i) {
-            char c = str[i];
+        memset(new->str, 0, data.str_len);
+        for (size_t i = 0; i < data.str_len; ++i) {
+            char c = data.str[i];
             if (!c) break;
             new->str[i] = c;
         }
-        new->str_len = str_len;
+        new->str_len = data.str_len;
     }
     return new;
 }
+
+// node_data* init_node_data(char* str, size_t str_len) {
+//     node_data* new = nullptr;
+//     if (str && str_len) {
+//         new = malloc(sizeof(node_data));
+//         // Allocation failed
+//         if (!new) return new;
+//         // Allocation succeeded
+//         new->str = malloc(str_len * sizeof(char));
+//         if (!(new->str)) {
+//             // Allocation failed
+//             free(new);
+//             new = nullptr;
+//             return new;
+//         }
+//         // Allocation succeeded
+//         memset(new->str, 0, str_len);
+//         for (size_t i = 0; i < str_len; ++i) {
+//             char c = str[i];
+//             if (!c) break;
+//             new->str[i] = c;
+//         }
+//         new->str_len = str_len;
+//     }
+//     return new;
+// }
 
 void destroy_node_data(node_data* node) {
     if (node) {

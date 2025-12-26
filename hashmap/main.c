@@ -3,6 +3,7 @@
 
 #include "node.h"
 #include "hashmap.h"
+#include "hash.h"
 
 int main(void) {
     char str[] = "Hi";
@@ -15,14 +16,21 @@ int main(void) {
 
     size_t map_len = 4;
     hashmap map = init_hashmap(map_len);
-
-    map.array[0] = init_hashmap_node(data);
+    hashmap_insert(&map, data, polynomial_rolling_hash);
     destroy_hashmap_node(map.array[0]);
     map.array[0] = nullptr;
 
     free(map.array);
     map.array = nullptr;
     map.array_len = 0;
+
+    // map.array[0] = init_hashmap_node(data);
+    // destroy_hashmap_node(map.array[0]);
+    // map.array[0] = nullptr;
+
+    // free(map.array);
+    // map.array = nullptr;
+    // map.array_len = 0;
 
     // hashmap_node* test = init_hashmap_node(data);
     // destroy_hashmap_node(test);

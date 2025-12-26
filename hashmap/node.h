@@ -9,7 +9,8 @@ struct node_data {
     size_t str_len;
 };
 
-node_data* init_node_data(char*, size_t);
+// node_data* init_node_data(char*, size_t);
+node_data* init_node_data(node_data);
 void destroy_node_data(node_data*);
 
 #endif
