@@ -61,3 +61,14 @@ void destroy_node_data(node_data* node) {
         node = nullptr;
     }
 }
+
+bool node_data_matches(node_data a, node_data b) {
+    bool match = false;
+    if (a.str && b.str && a.str_len && b.str_len) {
+        // Short-circuit by && means memcmp() won't be called 
+        // unless both strings have the same length.
+        // memcmp() returns 0 if both strings match up to a.str_len.
+        return (a.str_len == b.str_len) && (!memcmp(a.str, b.str, a.str_len));
+    }
+    return match;
+}

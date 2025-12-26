@@ -13,4 +13,6 @@ struct node_data {
 node_data* init_node_data(node_data);
 void destroy_node_data(node_data*);
 
+bool node_data_matches(node_data, node_data);
+
 #endif

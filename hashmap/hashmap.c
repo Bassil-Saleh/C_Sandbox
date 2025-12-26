@@ -2,6 +2,7 @@
 #include "node.h"
 #include "hash.h"
 #include <stdlib.h>
+#include <string.h>
 
 hashmap_node* init_hashmap_node(node_data data) {
     hashmap_node* new = nullptr;
@@ -40,6 +41,7 @@ hashmap init_hashmap(size_t max_len) {
         // Allocation failed
         if (!new.array) return new;
         // Allocation succeeded
+        memset(new.array, 0, max_len * sizeof(hashmap_node*));
         new.array_len = max_len;
     }
     return new;
@@ -68,4 +70,24 @@ void hashmap_insert(hashmap* map, node_data data, size_t (*hash)(node_data d, si
         }
         // Allocation succeeded
     }
+}
+
+node_data hashmap_get(hashmap* map, node_data data, size_t (*hash)(node_data d, size_t m), bool (*compare)(node_data a, node_data b)) {
+    node_data result = { };
+    if (map && map->array && map->array_len && data.str && data.str_len && hash) {
+        size_t target = hash(data, map->array_len);
+        hashmap_node** dest = &(map->array[target]);
+        while (*dest) {
+            // If more than one value yields the same hash, 
+            // then you will need to traverse the linked list 
+            // to find the requested value.
+            if (compare(data, *((*dest)->data))) {
+                result.str = ((*dest)->data)->str;
+                result.str_len = ((*dest)->data)->str_len;
+                return result;
+            }
+            *dest = (*dest)->next;
+        }
+    }
+    return result;
 }
