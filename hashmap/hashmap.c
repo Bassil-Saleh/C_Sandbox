@@ -152,17 +152,4 @@ void destroy_hashmap(hashmap* map) {
             map->array_len = 0;
         }
     }
-    // if (map.array && map.array_len) {
-    //     for (size_t i = 0; i < map.array_len; ++i) {
-    //         hashmap_node* current = map.array[i];
-    //         while (current) {
-    //             hashmap_node* temp = current;
-    //             current = current->next;
-    //             destroy_hashmap_node(temp);
-    //             temp = nullptr;
-    //         }
-    //     }
-    //     free(map.array);
-    //     map.array_len = 0;
-    // }
 }
