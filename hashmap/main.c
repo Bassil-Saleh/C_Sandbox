@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "node.h"
 #include "hashmap.h"
@@ -43,8 +44,34 @@ void test_hashmap1(void) {
     map.array_len = 0;
 }
 
-int main(void) {
-    test_hashmap1();
+void test_hashmap2(int argc, char* argv[argc+1]) {
+    size_t map_len = argc - 1;
+    hashmap map = init_hashmap(map_len);
+    for (size_t i = 1; i <= map_len; ++i) {
+        node_data data = {
+            .str = argv[i],
+            .str_len = strlen(argv[i]) + 1, // +1 for null character
+        };
+        hashmap_insert(&map, data, polynomial_rolling_hash);
+    }
+    for (size_t i = 1; i <= map_len; ++i) {
+        node_data data = {
+            .str = argv[i],
+            .str_len = strlen(argv[i]) + 1, // +1 for null character
+        };
+        hashmap_remove(&map, data, polynomial_rolling_hash, node_data_matches);
+    }
+    free(map.array);
+    map.array = nullptr;
+    map.array_len = 0;
+}
+
+int main(int argc, char* argv[argc+1]) {
+    // test_hashmap1();
+    if (argc <= 1) {
+        return EXIT_FAILURE;
+    }
+    test_hashmap2(argc, argv);
 
     return EXIT_SUCCESS;
 }
