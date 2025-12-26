@@ -50,25 +50,41 @@ hashmap init_hashmap(size_t max_len) {
 void hashmap_insert(hashmap* map, node_data data, size_t (*hash)(node_data d, size_t m)) {
     if (map && map->array && map->array_len && data.str && data.str_len && hash) {
         size_t target = hash(data, map->array_len);
-        hashmap_node** dest = &(map->array[target]);
-        while (*dest) {
-            // If there is a collision, then a new node should 
-            // be added to the end of the linked list
-            *dest = (*dest)->next;
-        }
-        *dest = malloc(sizeof(hashmap_node));
-        // Allocation failed
-        if (!(*dest)) return;
-        // Allocation succeeded
-        (*dest)->next = nullptr;
-        (*dest)->data = init_node_data(data);
-        if (!((*dest)->data)) {
+        hashmap_node* current = map->array[target];
+        if (!current) {
+            // No collision
+            map->array[target] = malloc(sizeof(hashmap_node));
             // Allocation failed
-            free(*dest);
-            *dest = nullptr;
-            return;
+            if (!(map->array[target])) return;
+            // Allocation succeeded
+            map->array[target]->next = nullptr;
+            map->array[target]->data = init_node_data(data);
+            if (!(map->array[target]->data)) {
+                // Allocation failed
+                free(map->array[target]);
+                map->array[target] = nullptr;
+                return;
+            }
+            // Allocation succeeded
+        } else {
+            // Collision
+            while (current->next) {
+                current = current->next;
+            }
+            current->next = malloc(sizeof(hashmap_node));
+            // Allocation failed
+            if (!(current->next)) return;
+            // Allocation succeeded
+            current->next->next = nullptr;
+            current->next->data = init_node_data(data);
+            if (!(current->next->data)) {
+                // Allocation failed
+                free(current->next);
+                current->next = nullptr;
+                return;
+            }
+            // Allocation succeeded
         }
-        // Allocation succeeded
     }
 }
 
@@ -90,4 +106,33 @@ node_data hashmap_get(hashmap* map, node_data data, size_t (*hash)(node_data d, 
         }
     }
     return result;
+}
+
+void hashmap_remove(hashmap* map, node_data data, size_t (*hash)(node_data d, size_t m), bool (*compare)(node_data a, node_data b)) {
+    if (map && map->array && map->array_len && data.str && data.str_len && hash) {
+        size_t target = hash(data, map->array_len);
+        if (!(map->array[target])) return; // Requested value not found
+        hashmap_node* current = map->array[target];
+        hashmap_node* parent = current;
+        while (current) {
+            if (compare(data, *(current->data))) {
+                if (parent == current) {
+                    // Node for deletion is the first one in the list
+                    map->array[target] = current->next;
+                    destroy_hashmap_node(current);
+                    current = nullptr;
+                    return;
+                } else {
+                    // Node for deletion is not the first one in the list
+                    parent->next = current->next;
+                    destroy_hashmap_node(current);
+                    current = nullptr;
+                    return;
+                }
+            }
+            parent = current;
+            current = current->next;
+        }
+        // Requested value not found
+    }
 }

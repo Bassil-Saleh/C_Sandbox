@@ -5,34 +5,46 @@
 #include "hashmap.h"
 #include "hash.h"
 
-int main(void) {
-    char str[] = "Hi";
-    size_t str_len = sizeof(str) / sizeof(str[0]);
+void test_hashmap1(void) {
+    char A[] = "Hi";
+    char B[] = "there";
+    char C[] = "friend";
 
-    node_data data = {
-        .str = str,
-        .str_len = str_len,
+    size_t A_len = sizeof(A) / sizeof(A[0]);
+    size_t B_len = sizeof(B) / sizeof(B[0]);
+    size_t C_len = sizeof(C) / sizeof(C[0]);
+
+    node_data data_A = {
+        .str = A,
+        .str_len = A_len,
+    };
+    node_data data_B = {
+        .str = B,
+        .str_len = B_len,
+    };
+    node_data data_C = {
+        .str = C,
+        .str_len = C_len,
     };
 
     size_t map_len = 4;
     hashmap map = init_hashmap(map_len);
-    hashmap_insert(&map, data, polynomial_rolling_hash);
 
-    node_data found = hashmap_get(&map, data, polynomial_rolling_hash, node_data_matches);
-    fprintf(stdout, "found.str is at %p\n", found.str);
-    if (found.str) {
-        fprintf(stdout, "found.str = %s\n", found.str);
-    }
-    fprintf(stdout, "found.str_len = %zu\n", found.str_len);
+    hashmap_insert(&map, data_A, polynomial_rolling_hash);
+    hashmap_insert(&map, data_B, polynomial_rolling_hash);
+    hashmap_insert(&map, data_C, polynomial_rolling_hash);
 
-    destroy_hashmap_node(map.array[0]);
-    map.array[0] = nullptr;
-    // found.str = nullptr;
-    // found.str_len = 0;
+    hashmap_remove(&map, data_C, polynomial_rolling_hash, node_data_matches);
+    hashmap_remove(&map, data_A, polynomial_rolling_hash, node_data_matches);
+    hashmap_remove(&map, data_B, polynomial_rolling_hash, node_data_matches);
 
     free(map.array);
     map.array = nullptr;
     map.array_len = 0;
+}
+
+int main(void) {
+    test_hashmap1();
 
     return EXIT_SUCCESS;
 }

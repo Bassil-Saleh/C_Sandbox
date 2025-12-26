@@ -24,5 +24,6 @@ hashmap init_hashmap(size_t);
 
 void hashmap_insert(hashmap*, node_data, size_t(*hash)(node_data, size_t));
 node_data hashmap_get(hashmap*, node_data, size_t(*hash)(node_data, size_t), bool(*compare)(node_data, node_data));
+void hashmap_remove(hashmap*, node_data, size_t(*hash)(node_data, size_t), bool(*compare)(node_data, node_data));
 
 #endif
