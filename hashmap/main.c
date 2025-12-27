@@ -14,7 +14,7 @@ int main(int argc, char* argv[argc+1]) {
         fprintf(stderr, "Where <str_i> is the i-th word you want to insert into a hashmap for 1 <= i <= n\n");
         return EXIT_FAILURE;
     }
-    test_hashmap1(argc, argv);
+    test_hashmap1(argc, argv, false);
 
     return EXIT_SUCCESS;
 }

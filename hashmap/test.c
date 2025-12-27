@@ -35,7 +35,7 @@ void shuffle(size_t* array, size_t len, bool verbose) {
     }
 }
 
-void test_hashmap1(int argc, char* argv[argc+1]) {
+void test_hashmap1(int argc, char* argv[argc+1], bool verbose) {
     /* Insert strings into a hashmap in random order,
     ** then delete those strings in random order. */
 
@@ -53,8 +53,12 @@ void test_hashmap1(int argc, char* argv[argc+1]) {
         indices[i] = i+1;
     }
     // Randomly shuffle the order of insertion
-    fprintf(stdout, "Insertion order:\n");
-    shuffle(indices, map_len, true);
+    if (verbose) {
+        fprintf(stdout, "Insertion order:\n");
+        shuffle(indices, map_len, true);
+    } else {
+        shuffle(indices, map_len, false);
+    }
 
     hashmap map = init_hashmap(map_len);
 
@@ -66,8 +70,12 @@ void test_hashmap1(int argc, char* argv[argc+1]) {
         hashmap_insert(&map, data, polynomial_rolling_hash);
     }
     // Randomly shuffle the order of deletion
-    fprintf(stdout, "Removal order:\n");
-    shuffle(indices, map_len, true);
+    if (verbose) {
+        fprintf(stdout, "Removal order:\n");
+        shuffle(indices, map_len, true);
+    } else {
+        shuffle(indices, map_len, false);
+    }
 
     for (size_t i = 0; i < map_len; ++i) {
         node_data data = {
@@ -83,7 +91,7 @@ void test_hashmap1(int argc, char* argv[argc+1]) {
     fprintf(stdout, "test_hashmap1 done\n");
 }
 
-void test_hashmap2(int argc, char* argv[argc+1]) {
+void test_hashmap2(int argc, char* argv[argc+1], bool verbose) {
     /* Insert strings into a hashmap in random order,
     ** then retrieve those strings in random order,
     ** then delete those strings in random order. */
