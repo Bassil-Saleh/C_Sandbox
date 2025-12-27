@@ -12,7 +12,7 @@ struct binary_node {
     binary_node_key key;
 };
 
-binary_node* init_binary_tree(int64_t);
+binary_node* init_binary_node(binary_node_key);
 
 void preorder_traversal(binary_node*);
 void inorder_traversal(binary_node*);
