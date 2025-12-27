@@ -1,8 +1,10 @@
 #include "hashmap.h"
 #include "node.h"
 #include "hash.h"
+#include "util.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 hashmap_node* init_hashmap_node(node_data data) {
     /* Given a node_data struct <data>,
@@ -161,6 +163,16 @@ void destroy_hashmap(hashmap* map) {
 
 void print_hashmap(hashmap* map) {
     if (map) {
-        ;
+        for (size_t i = 0; i < map->array_len; ++i) {
+            hashmap_node* current = map->array[i];
+            fprintf(stdout, "%zu: ", i);
+            while (current) {
+                fprintf(stdout, "\"");
+                print_char_array(current->data->str, current->data->str_len, false);
+                fprintf(stdout, "\", ");
+                current = current->next;
+            }
+            fprintf(stdout, "\n");
+        }
     }
 }

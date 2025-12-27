@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 
-void print_char_array(char* array, size_t len);
+/* When you aren't sure if <array> is null-terminated */
+void print_char_array(char*, size_t, bool);
 
 #endif

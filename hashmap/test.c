@@ -150,7 +150,7 @@ void test_hashmap2(int argc, char* argv[argc+1], bool verbose) {
             num_retrieved++;
             if (verbose) {
                 fprintf(stdout, "found.str = ");
-                print_char_array(found.str, found.str_len);
+                print_char_array(found.str, found.str_len, true);
                 fprintf(stdout, "found.str_len = %zu\n", found.str_len);
             }
         }
@@ -241,7 +241,7 @@ void test_hashmap3(int argc, char* argv[argc+1], size_t map_len, bool verbose) {
             num_retrieved++;
             if (verbose) {
                 fprintf(stdout, "found.str = ");
-                print_char_array(found.str, found.str_len);
+                print_char_array(found.str, found.str_len, true);
                 fprintf(stdout, "found.str_len = %zu\n", found.str_len);
             }
         }
