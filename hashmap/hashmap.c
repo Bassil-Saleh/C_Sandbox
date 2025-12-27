@@ -158,3 +158,9 @@ void destroy_hashmap(hashmap* map) {
         map->array_len = 0;
     }
 }
+
+void print_hashmap(hashmap* map) {
+    if (map) {
+        ;
+    }
+}

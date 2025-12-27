@@ -1,18 +1,11 @@
 #include "test.h"
 #include "hashmap.h"
 #include "hash.h"
+#include "util.h"
 #include <time.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-
-void print_char_array(char* array, size_t len) {
-    /* When you aren't sure if <array> is null-terminated */
-    for (size_t i = 0; i < len; ++i) {
-        fprintf(stdout, "%c", array[i]);
-    }
-    fprintf(stdout, "\n");
-}
 
 void shuffle(size_t* array, size_t len, bool verbose) {
     /* Swap each element in <array> with another,
