@@ -53,36 +53,18 @@ void hashmap_insert(hashmap* map, node_data data, size_t (*hash)(node_data d, si
         hashmap_node* current = map->array[target];
         if (!current) {
             // No collision
-            map->array[target] = malloc(sizeof(hashmap_node));
+            map->array[target] = init_hashmap_node(data);
             // Allocation failed
             if (!(map->array[target])) return;
-            // Allocation succeeded
-            map->array[target]->next = nullptr;
-            map->array[target]->data = init_node_data(data);
-            if (!(map->array[target]->data)) {
-                // Allocation failed
-                free(map->array[target]);
-                map->array[target] = nullptr;
-                return;
-            }
             // Allocation succeeded
         } else {
             // Collision
             while (current->next) {
                 current = current->next;
             }
-            current->next = malloc(sizeof(hashmap_node));
+            current->next = init_hashmap_node(data);
             // Allocation failed
             if (!(current->next)) return;
-            // Allocation succeeded
-            current->next->next = nullptr;
-            current->next->data = init_node_data(data);
-            if (!(current->next->data)) {
-                // Allocation failed
-                free(current->next);
-                current->next = nullptr;
-                return;
-            }
             // Allocation succeeded
         }
     }
@@ -147,9 +129,9 @@ void destroy_hashmap(hashmap* map) {
                 destroy_hashmap_node(temp);
                 temp = nullptr;
             }
-            free(map->array);
-            map->array = nullptr;
-            map->array_len = 0;
         }
+        free(map->array);
+        map->array = nullptr;
+        map->array_len = 0;
     }
 }
