@@ -41,4 +41,7 @@ node_data hashmap_get(hashmap*, node_data, size_t(*hash)(node_data, size_t), boo
 ** and delete that node */
 void hashmap_remove(hashmap*, node_data, size_t(*hash)(node_data, size_t), bool(*compare)(node_data, node_data));
 
+/* Print out the data stored at each index of the hashmap */
+void print_hashmap(hashmap*);
+
 #endif
