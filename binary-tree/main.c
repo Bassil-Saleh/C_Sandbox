@@ -13,6 +13,8 @@ int main(int argc, char* argv[argc+1]) {
     tree->right->left = init_binary_node(6);
     tree->right->right = init_binary_node(7);
 
+    preorder_traversal(tree);
+
     free(tree->right->right);
     free(tree->right->left);
     free(tree->left->right);

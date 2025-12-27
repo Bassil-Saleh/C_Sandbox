@@ -16,12 +16,23 @@ binary_node* init_binary_node(binary_node_key key) {
 
 void preorder_traversal(binary_node* root) {
     if (root) {
-        // stack_node* stack = stack_node_init(root);
-        // // Allocation failed
-        // if (!stack) return;
-        // // Allocation succeeded
-        // while (stack) {
-        //     binary_node* current = stack_pop(&stack);
-        // }
+        stack_node* stack = stack_node_init(root);
+        // Allocation failed
+        if (!stack) return;
+        // Allocation succeeded
+        while (stack) {
+            binary_node* current = stack_pop(&stack);
+            if (current) {
+                fprintf(stdout, "%ld, ", current->key);
+                if (current->right) {
+                    stack_push(&stack, current->right);
+                }
+                if (current->left) {
+                    stack_push(&stack, current->left);
+                }
+            }
+        }
+        fprintf(stdout, "\n");
+        stack_destroy(stack);
     }
 }
