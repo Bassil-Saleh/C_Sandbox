@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 
+/* Represents the data stored by a hashmap node */
 typedef struct node_data node_data;
 struct node_data {
     char* str;

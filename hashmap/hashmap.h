@@ -4,12 +4,14 @@
 #include <stddef.h>
 #include "node.h"
 
+/* Represents a single node of a hashmap */
 typedef struct hashmap_node hashmap_node;
 struct hashmap_node {
     hashmap_node* next;
     node_data* data;
 };
 
+/* Represents a hashmap itself */
 typedef struct hashmap hashmap;
 struct hashmap {
     hashmap_node** array;
