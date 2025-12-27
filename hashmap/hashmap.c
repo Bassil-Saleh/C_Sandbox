@@ -74,21 +74,40 @@ node_data hashmap_get(hashmap* map, node_data data, size_t (*hash)(node_data d, 
     node_data result = { };
     if (map && map->array && map->array_len && data.str && data.str_len && hash) {
         size_t target = hash(data, map->array_len);
-        hashmap_node** dest = &(map->array[target]);
-        while (*dest) {
+        hashmap_node* dest = map->array[target];
+        while (dest) {
             // If more than one value yields the same hash, 
             // then you will need to traverse the linked list 
             // to find the requested value.
-            if (compare(data, *((*dest)->data))) {
-                result.str = ((*dest)->data)->str;
-                result.str_len = ((*dest)->data)->str_len;
-                return result;
+            if (compare(data, *(dest->data))) {
+                result.str = dest->data->str;
+                result.str_len = dest->data->str_len;
             }
-            *dest = (*dest)->next;
+            dest = dest->next;
         }
     }
     return result;
 }
+
+// node_data hashmap_get(hashmap* map, node_data data, size_t (*hash)(node_data d, size_t m), bool (*compare)(node_data a, node_data b)) {
+//     node_data result = { };
+//     if (map && map->array && map->array_len && data.str && data.str_len && hash) {
+//         size_t target = hash(data, map->array_len);
+//         hashmap_node** dest = &(map->array[target]);
+//         while (*dest) {
+//             // If more than one value yields the same hash, 
+//             // then you will need to traverse the linked list 
+//             // to find the requested value.
+//             if (compare(data, *((*dest)->data))) {
+//                 result.str = ((*dest)->data)->str;
+//                 result.str_len = ((*dest)->data)->str_len;
+//                 return result;
+//             }
+//             *dest = (*dest)->next;
+//         }
+//     }
+//     return result;
+// }
 
 void hashmap_remove(hashmap* map, node_data data, size_t (*hash)(node_data d, size_t m), bool (*compare)(node_data a, node_data b)) {
     if (map && map->array && map->array_len && data.str && data.str_len && hash) {
