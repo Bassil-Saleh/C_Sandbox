@@ -4,6 +4,7 @@
 #include <time.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 void test_hashmap1(int argc, char* argv[argc+1]) {
     /* Insert strings into a hashmap in random order,
