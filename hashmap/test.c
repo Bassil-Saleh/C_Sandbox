@@ -6,10 +6,40 @@
 #include <stdio.h>
 #include <string.h>
 
+void shuffle(size_t* array, size_t len, bool verbose) {
+    /* Swap each element in <array> with another,
+    ** randomly chosen element in <array>.
+    **
+    ** If verbose is true, print the values 
+    ** in <array> before and after shuffling. */
+    if (verbose) {
+        fprintf(stdout, "Before shuffling:\n");
+        for (size_t i = 0; i < len; ++i) {
+            fprintf(stdout, "%zu, ", array[i]);
+        }
+        fprintf(stdout, "\n");
+    }
+    for (size_t i = 0; i < len; ++i) {
+        size_t src = rand() % len;
+        size_t dst = rand() % len;
+        size_t temp = array[src];
+        array[src] = array[dst];
+        array[dst] = temp;
+    }
+    if (verbose) {
+        fprintf(stdout, "After shuffling:\n");
+        for (size_t i = 0; i < len; ++i) {
+            fprintf(stdout, "%zu, ", array[i]);
+        }
+        fprintf(stdout, "\n");
+    }
+}
+
 void test_hashmap1(int argc, char* argv[argc+1]) {
     /* Insert strings into a hashmap in random order,
     ** then delete those strings in random order. */
 
+    fprintf(stdout, "In test_hashmap1...\n");
     // I want the order of insertion and removal
     // to change each time this function is executed
     time_t seed = time(nullptr);
@@ -23,18 +53,9 @@ void test_hashmap1(int argc, char* argv[argc+1]) {
         indices[i] = i+1;
     }
     // Randomly shuffle the order of insertion
-    for (size_t i = 0; i < map_len; ++i) {
-        size_t src = rand() % map_len;
-        size_t dst = rand() % map_len;
-        size_t temp = indices[src];
-        indices[src] = indices[dst];
-        indices[dst] = temp;
-    }
     fprintf(stdout, "Insertion order:\n");
-    for (size_t i = 0; i < map_len; ++i) {
-        fprintf(stdout, "%zu, ", indices[i]);
-    }
-    fprintf(stdout, "\n");
+    shuffle(indices, map_len, true);
+
     hashmap map = init_hashmap(map_len);
 
     for (size_t i = 0; i < map_len; ++i) {
@@ -45,18 +66,9 @@ void test_hashmap1(int argc, char* argv[argc+1]) {
         hashmap_insert(&map, data, polynomial_rolling_hash);
     }
     // Randomly shuffle the order of deletion
-    for (size_t i = 0; i < map_len; ++i) {
-        size_t src = rand() % map_len;
-        size_t dst = rand() % map_len;
-        size_t temp = indices[src];
-        indices[src] = indices[dst];
-        indices[dst] = temp;
-    }
     fprintf(stdout, "Removal order:\n");
-    for (size_t i = 0; i < map_len; ++i) {
-        fprintf(stdout, "%zu, ", indices[i]);
-    }
-    fprintf(stdout, "\n");
+    shuffle(indices, map_len, true);
+
     for (size_t i = 0; i < map_len; ++i) {
         node_data data = {
             .str = argv[indices[i]],
@@ -68,4 +80,19 @@ void test_hashmap1(int argc, char* argv[argc+1]) {
     destroy_hashmap(&map);
 
     free(indices);
+    fprintf(stdout, "test_hashmap1 done\n");
+}
+
+void test_hashmap2(int argc, char* argv[argc+1]) {
+    /* Insert strings into a hashmap in random order,
+    ** then retrieve those strings in random order,
+    ** then delete those strings in random order. */
+
+    fprintf(stdout, "In test_hashmap2...\n");
+    // I want the order of insertion and removal
+    // to change each time this function is executed
+    time_t seed = time(nullptr);
+    srand(seed);
+
+    fprintf(stdout, "test_hashmap2 done\n");
 }
