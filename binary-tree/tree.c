@@ -1,5 +1,7 @@
 #include "tree.h"
+#include "stack.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 binary_node* init_binary_node(binary_node_key key) {
     binary_node* new = malloc(sizeof(binary_node));
@@ -10,4 +12,13 @@ binary_node* init_binary_node(binary_node_key key) {
     new->right = nullptr;
     new->key = key;
     return new;
+}
+
+void preorder_traversal(binary_node* tree) {
+    if (tree) {
+        // stack_node* stack = stack_node_init(tree->key);
+        // Allocation failed
+        // if (!stack) return;
+        // Allocation succeeded
+    }
 }

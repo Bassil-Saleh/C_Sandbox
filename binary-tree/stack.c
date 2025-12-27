@@ -1,7 +1,7 @@
 #include "stack.h"
 #include <stdlib.h>
 
-stack_node* stack_node_init(binary_node_key key) {
+stack_node* stack_node_init(binary_node* node) {
     /* Allocate storage for a new stack_node
     ** and return a pointer to it. */
     stack_node* new = malloc(sizeof(stack_node));
@@ -10,15 +10,15 @@ stack_node* stack_node_init(binary_node_key key) {
     // Allocation succeeded
     new->next = nullptr;
     new->prev = nullptr;
-    new->key = key;
+    new->node = node;
     return new;
 }
 
-void stack_push(stack_node** top, binary_node_key key) {
+void stack_push(stack_node** top, binary_node* node) {
     /* Allocate a new node for the given key
     ** and push it on the stack. */
     if (top) {
-        stack_node* new = stack_node_init(key);
+        stack_node* new = stack_node_init(node);
         // Allocation failed
         if (!new) return;
         // Allocation succeeded
@@ -31,13 +31,13 @@ void stack_push(stack_node** top, binary_node_key key) {
     }
 }
 
-binary_node_key stack_pop(stack_node** top) {
+binary_node* stack_pop(stack_node** top) {
     /* Retrieve the key of the topmost item
     ** then remove said item from the stack. */
-    binary_node_key ret = 0;
+    binary_node* ret = nullptr;
     if (top && *top) {
         // Stack is not empty
-        ret = (*top)->key;
+        ret = (*top)->node;
         // Delete topmost element
         stack_node* temp = *top;
         *top = (*top)->prev;
