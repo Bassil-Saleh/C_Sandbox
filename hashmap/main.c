@@ -15,6 +15,7 @@ int main(int argc, char* argv[argc+1]) {
         return EXIT_FAILURE;
     }
     test_hashmap1(argc, argv, false);
+    test_hashmap2(argc, argv, false);
 
     return EXIT_SUCCESS;
 }

@@ -6,6 +6,14 @@
 #include <stdio.h>
 #include <string.h>
 
+void print_char_array(char* array, size_t len) {
+    /* When you aren't sure if <array> is null-terminated */
+    for (size_t i = 0; i < len; ++i) {
+        fprintf(stdout, "%c", array[i]);
+    }
+    fprintf(stdout, "\n");
+}
+
 void shuffle(size_t* array, size_t len, bool verbose) {
     /* Swap each element in <array> with another,
     ** randomly chosen element in <array>.
@@ -97,10 +105,85 @@ void test_hashmap2(int argc, char* argv[argc+1], bool verbose) {
     ** then delete those strings in random order. */
 
     fprintf(stdout, "In test_hashmap2...\n");
+    // To compare the # of inserted items with the # of retrieved items
+    size_t num_inserted  = 0;
+    size_t num_retrieved = 0;
+
     // I want the order of insertion and removal
     // to change each time this function is executed
     time_t seed = time(nullptr);
     srand(seed);
 
+    size_t map_len = argc - 1;
+    // indices represents the index of each argv string
+    size_t* indices = malloc(map_len * sizeof(size_t));
+
+    for (size_t i = 0; i < map_len; ++i) {
+        indices[i] = i+1;
+    }
+    // Randomly shuffle the order of insertion
+    if (verbose) {
+        fprintf(stdout, "Insertion order:\n");
+        shuffle(indices, map_len, true);
+    } else {
+        shuffle(indices, map_len, false);
+    }
+
+    hashmap map = init_hashmap(map_len);
+
+    for (size_t i = 0; i < map_len; ++i) {
+        node_data data = {
+            .str = argv[indices[i]],
+            .str_len = strlen(argv[indices[i]]) + 1, // +1 for null character
+        };
+        hashmap_insert(&map, data, polynomial_rolling_hash);
+        num_inserted++;
+    }
+
+    // Randomly shuffle the order of retrieval
+    if (verbose) {
+        fprintf(stdout, "Retrieval order:\n");
+        shuffle(indices, map_len, true);
+    } else {
+        shuffle(indices, map_len, false);
+    }
+    for (size_t i = 0; i < map_len; ++i) {
+        node_data query = {
+            .str = argv[indices[i]],
+            .str_len = strlen(argv[indices[i]]) + 1, // +1 for null character
+        };
+        node_data found = hashmap_get(&map, query, polynomial_rolling_hash, node_data_matches);
+        if (found.str && found.str_len) {
+            num_retrieved++;
+            if (verbose) {
+                fprintf(stdout, "found.str = ");
+                print_char_array(found.str, found.str_len);
+                fprintf(stdout, "found.str_len = %zu\n", found.str_len);
+            }
+        }
+    }
+
+    // Randomly shuffle the order of deletion
+    if (verbose) {
+        fprintf(stdout, "Removal order:\n");
+        shuffle(indices, map_len, true);
+    } else {
+        shuffle(indices, map_len, false);
+    }
+
+    for (size_t i = 0; i < map_len; ++i) {
+        node_data data = {
+            .str = argv[indices[i]],
+            .str_len = strlen(argv[indices[i]]) + 1, // +1 for null character
+        };
+        hashmap_remove(&map, data, polynomial_rolling_hash, node_data_matches);
+    }
+
+    destroy_hashmap(&map);
+
+    free(indices);
+
+    fprintf(stdout, "# of inserted  items: %zu\n", num_inserted);
+    fprintf(stdout, "# of retrieved items: %zu\n", num_retrieved);
     fprintf(stdout, "test_hashmap2 done\n");
 }

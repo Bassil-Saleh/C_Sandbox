@@ -10,5 +10,7 @@ void shuffle(size_t*, size_t, bool);
 void test_hashmap1(int argc, char* argv[argc+1], bool);
 /* Test insertion, retrieval, then deletion */
 void test_hashmap2(int argc, char* argv[argc+1], bool);
+/* When you aren't sure if a char array is null-terminated */
+void print_char_array(char*, size_t);
 
 #endif
