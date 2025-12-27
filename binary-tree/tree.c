@@ -14,11 +14,14 @@ binary_node* init_binary_node(binary_node_key key) {
     return new;
 }
 
-void preorder_traversal(binary_node* tree) {
-    if (tree) {
-        // stack_node* stack = stack_node_init(tree->key);
-        // Allocation failed
+void preorder_traversal(binary_node* root) {
+    if (root) {
+        // stack_node* stack = stack_node_init(root);
+        // // Allocation failed
         // if (!stack) return;
-        // Allocation succeeded
+        // // Allocation succeeded
+        // while (stack) {
+        //     binary_node* current = stack_pop(&stack);
+        // }
     }
 }

@@ -32,8 +32,8 @@ void stack_push(stack_node** top, binary_node* node) {
 }
 
 binary_node* stack_pop(stack_node** top) {
-    /* Retrieve the key of the topmost item
-    ** then remove said item from the stack. */
+    /* Retrieve the topmost item then 
+    ** remove said item from the stack. */
     binary_node* ret = nullptr;
     if (top && *top) {
         // Stack is not empty
@@ -46,6 +46,17 @@ binary_node* stack_pop(stack_node** top) {
             // Stack is not empty after deleting one item
             (*top)->next = nullptr;
         }
+    }
+    return ret;
+}
+
+binary_node* stack_peek(stack_node** top) {
+    /* Retrieve the topmost item without 
+    ** removing said item from the stack. */
+    binary_node* ret = nullptr;
+    if (top && *top) {
+        // Stack is not empty
+        ret = (*top)->node;
     }
     return ret;
 }
