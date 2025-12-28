@@ -69,3 +69,36 @@ void inorder_traversal(binary_node* root) {
         stack_destroy(stack);
     }
 }
+
+void postorder_traversal(binary_node* root) {
+    if (root) {
+        stack_node* stack = stack_node_init(root);
+        // Allocation failed
+        if (!stack) return;
+        // Allocation succeeded
+
+        // Each node is pushed twice.
+        // The first time is used to indicate that the node should be marked as visited since its right child was traversed.
+        // The second time is used to indicate that the right child needs to be traversed.
+        stack_push(&stack, root);
+        binary_node* current = root->left;
+        while (stack) {
+            while (current) {
+                stack_push(&stack, current);
+                stack_push(&stack, current);
+                current = current->left;
+            }
+            current = stack_peek(&stack);
+            stack_pop(&stack);
+            if (stack && current && (current == stack_peek(&stack))) {
+                current = current->right;
+            } else {
+                fprintf(stdout, "%ld, ", current->key);
+                current = nullptr;
+            }
+        }
+        fprintf(stdout, "\n");
+
+        stack_destroy(stack);
+    }
+}
