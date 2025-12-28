@@ -36,3 +36,36 @@ void preorder_traversal(binary_node* root) {
         stack_destroy(stack);
     }
 }
+
+void inorder_traversal(binary_node* root) {
+    if (root) {
+        stack_node* stack = stack_node_init(root);
+        // Allocation failed
+        if (!stack) return;
+        // Allocation succeeded
+
+        // Each node is pushed twice.
+        // The first occurence indicates the node and its right child has already been traversed.
+        // The second occurence indicates to mark the node as visited and start traversing its right child.
+        stack_push(&stack, root);
+        binary_node* current = root->left;
+        while (stack) {
+            while (current) {
+                stack_push(&stack, current);
+                stack_push(&stack, current);
+                current = current->left;
+            }
+            current = stack_peek(&stack);
+            stack_pop(&stack);
+            if (stack && current && (current == stack_peek(&stack))) {
+                fprintf(stdout, "%ld, ", current->key);
+                current = current->right;
+            } else {
+                current = nullptr;
+            }
+        }
+        fprintf(stdout, "\n");
+
+        stack_destroy(stack);
+    }
+}
