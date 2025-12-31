@@ -65,3 +65,34 @@ void destroy_min_heap(min_heap* heap) {
         heap->size = 0;
     }
 }
+
+void min_heap_insert(min_heap* heap, heap_node node) {
+    if (heap && node.key && node.msg && node.msg_len) {
+        heap_node* new = init_heap_node(node.key, node.msg, node.msg_len);
+        // Allocation failed
+        if (!new) return;
+        // Allocation succeeded
+        if ((heap->size + 1) > (heap->capacity)) {
+            size_t old_capacity = heap->capacity;
+            size_t new_capacity = old_capacity * 2;
+            size_t num_new_nodes = new_capacity - old_capacity;
+            heap_node** new_array = realloc(heap->array, new_capacity * sizeof(heap_node*));
+            // Re-allocation failed
+            if (!new_array) {
+                destroy_heap_node(new);
+                return;
+            }
+            // Re-allocation succeeded
+            heap->capacity = new_capacity;
+            // It is possible for realloc() to move the memory to a new address
+            if (new_array != heap->array) {
+                heap->array = new_array;
+            }
+            heap_node** start_of_new_data = (heap->array) + num_new_nodes;
+            memset(start_of_new_data, 0, num_new_nodes * sizeof(heap_node*));
+        }
+        heap->array[heap->size] = new;
+        heap->size++;
+        // TODO: heapify
+    }
+}
