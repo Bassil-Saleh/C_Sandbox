@@ -70,7 +70,7 @@ void destroy_min_heap(min_heap* heap) {
     }
 }
 
-void heapify_at_index(min_heap* heap, size_t i, bool(*smaller)(heap_node, heap_node)) {
+void heapify_up_at_index(min_heap* heap, size_t i, bool(*smaller)(heap_node, heap_node)) {
     if (heap && smaller && (i < heap->size)) {
         size_t parent = i ? ((i / 2) - ((i % 2 == 0) ? 1 : 0)) : 0;
         while ((i > 0) && (heap->array[i]) && (heap->array[parent]) && !(smaller(*heap->array[parent], *heap->array[i]))) {
@@ -110,7 +110,7 @@ void min_heap_insert(min_heap* heap, heap_node node) {
         }
         heap->array[heap->size] = new;
         heap->size++;
-        heapify_at_index(heap, heap->size-1, node_is_smaller);
+        heapify_up_at_index(heap, heap->size-1, node_is_smaller);
     }
 }
 
@@ -122,4 +122,15 @@ heap_node min_heap_peek(min_heap* heap) {
         result.msg_len = heap->array[0]->msg_len;
     }
     return result;
+}
+
+void min_heap_remove(min_heap* heap) {
+    if (heap && heap->size) {
+        // Replace the root node with the node at the end of the array
+        destroy_heap_node(heap->array[0]);
+        heap->array[0] = heap->array[heap->size - 1];
+        heap->array[heap->size - 1] = nullptr;
+        heap->size--;
+        // TODO: Heapify down
+    }
 }
