@@ -14,7 +14,7 @@ typedef struct min_heap min_heap;
 struct min_heap {
     size_t size;     // # of housed elements
     size_t capacity; // max # of elements
-    heap_node* array;
+    heap_node** array;
 };
 
 /* Helper functions to be used by min_heap functions */
