@@ -66,9 +66,9 @@ void test_min_heap_2(int argc, char* argv[argc+1]) {
                 fprintf(stdout, ", key = %zu\n", heap.array[k]->key);
             }
         }
-        fprintf(stdout, "----------\n");
         min_heap_remove(&heap);
     }
+    fprintf(stdout, "----------\n");
 
     destroy_min_heap(&heap);
 }

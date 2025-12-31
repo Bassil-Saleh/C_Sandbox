@@ -83,6 +83,30 @@ void heapify_up_at_index(min_heap* heap, size_t i, bool(*smaller)(heap_node, hea
     }
 }
 
+void heapify_down_at_index(min_heap* heap, size_t i, bool(*smaller)(heap_node, heap_node)) {
+    if (heap && heap->size && (i < heap->size) && smaller) {
+        while (true) {
+            size_t smallest = i;
+            size_t left = (2 * i) + 1;
+            size_t right = (2 * i) + 2;
+            if ((left < heap->size) && (heap->array[left]) && (heap->array[smallest]) && (smaller(*heap->array[left], *heap->array[smallest]))) {
+                smallest = left;
+            }
+            if ((right < heap->size) && (heap->array[right]) && (heap->array[smallest]) && (smaller(*heap->array[right], *heap->array[smallest]))) {
+                smallest = right;
+            }
+            if (smallest == i) {
+                break;
+            } else {
+                heap_node* temp = heap->array[i];
+                heap->array[i] = heap->array[smallest];
+                heap->array[smallest] = temp;
+                i = smallest;
+            }
+        }
+    }
+}
+
 void min_heap_insert(min_heap* heap, heap_node node) {
     if (heap && node.key && node.msg && node.msg_len) {
         heap_node* new = init_heap_node(node.key, node.msg, node.msg_len);
@@ -132,5 +156,6 @@ void min_heap_remove(min_heap* heap) {
         heap->array[heap->size - 1] = nullptr;
         heap->size--;
         // TODO: Heapify down
+        heapify_down_at_index(heap, 0, node_is_smaller);
     }
 }
