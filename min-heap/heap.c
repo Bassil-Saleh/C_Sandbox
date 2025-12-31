@@ -113,3 +113,13 @@ void min_heap_insert(min_heap* heap, heap_node node) {
         heapify_at_index(heap, heap->size-1, node_is_smaller);
     }
 }
+
+heap_node min_heap_peek(min_heap* heap) {
+    heap_node result = { };
+    if (heap && heap->array[0]) {
+        result.key = heap->array[0]->key;
+        result.msg = heap->array[0]->msg;
+        result.msg_len = heap->array[0]->msg_len;
+    }
+    return result;
+}

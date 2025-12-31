@@ -28,6 +28,6 @@ void destroy_min_heap(min_heap*);
 
 void min_heap_insert(min_heap*, heap_node);
 void min_heap_remove(min_heap*);
-min_heap min_heap_peek(min_heap*);
+heap_node min_heap_peek(min_heap*);
 
 #endif

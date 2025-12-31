@@ -1,5 +1,6 @@
 #include "test.h"
 #include "heap.h"
+#include "util.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,6 +24,11 @@ void test_min_heap_1(int argc, char* argv[argc+1]) {
         };
         min_heap_insert(&heap, new);
     }
+    heap_node peek = min_heap_peek(&heap);
+    fprintf(stdout, "peek.key = %zu\n", peek.key);
+    fprintf(stdout, "peek.msg = ");
+    print_char_array(peek.msg, peek.msg_len, true);
+    fprintf(stdout, "peek.msg_len = %zu\n", peek.msg_len);
 
     for (size_t i = 0; i < heap.size; ++i) {
         fprintf(stdout, "heap.array[%zu]->key = %zu\n", i, heap.array[i]->key);
