@@ -37,6 +37,10 @@ void destroy_heap_node(heap_node* node) {
     }
 }
 
+bool node_is_smaller(heap_node a, heap_node b) {
+    return a.key < b.key;
+}
+
 min_heap init_min_heap(size_t capacity) {
     min_heap heap = { };
     if (capacity) {
@@ -63,6 +67,19 @@ void destroy_min_heap(min_heap* heap) {
         heap->array = nullptr;
         heap->capacity = 0;
         heap->size = 0;
+    }
+}
+
+void heapify_at_index(min_heap* heap, size_t i, bool(*smaller)(heap_node, heap_node)) {
+    if (heap && smaller && (i < heap->size)) {
+        size_t parent = i ? ((i / 2) - ((i % 2 == 0) ? 1 : 0)) : 0;
+        while ((i > 0) && (heap->array[i]) && (heap->array[parent]) && !(smaller(*heap->array[parent], *heap->array[i]))) {
+            heap_node* temp = heap->array[i];
+            heap->array[i] = heap->array[parent];
+            heap->array[parent] = temp;
+            i = i ? ((i / 2) - ((i % 2 == 0) ? 1 : 0)) : 0;
+            parent = i ? ((i / 2) - ((i % 2 == 0) ? 1 : 0)) : 0;
+        }
     }
 }
 
@@ -93,6 +110,6 @@ void min_heap_insert(min_heap* heap, heap_node node) {
         }
         heap->array[heap->size] = new;
         heap->size++;
-        // TODO: heapify
+        heapify_at_index(heap, heap->size-1, node_is_smaller);
     }
 }
