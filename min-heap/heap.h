@@ -18,7 +18,7 @@ struct min_heap {
 };
 
 /* Helper functions to be used by min_heap functions */
-heap_node init_heap_node(size_t, char*, size_t);
+heap_node* init_heap_node(size_t, char*, size_t);
 void destroy_heap_node(heap_node*);
 
 min_heap init_min_heap(size_t);
