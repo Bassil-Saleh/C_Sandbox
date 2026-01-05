@@ -12,7 +12,7 @@ void test_min_heap_1(int argc, char* argv[argc+1]) {
     time_t seed = time(nullptr);
     srand(seed);
 
-    heap heap = init_min_heap(1);
+    heap heap = init_heap(1);
 
     size_t num_args = argc - 1;
 
@@ -35,7 +35,7 @@ void test_min_heap_1(int argc, char* argv[argc+1]) {
         fprintf(stdout, "heap.array[%zu]->key = %zu\n", i, heap.array[i]->key);
     }
 
-    destroy_min_heap(&heap);
+    destroy_heap(&heap);
 }
 
 void test_min_heap_2(int argc, char* argv[argc+1]) {
@@ -44,7 +44,7 @@ void test_min_heap_2(int argc, char* argv[argc+1]) {
     time_t seed = time(nullptr);
     srand(seed);
 
-    heap heap = init_min_heap(1);
+    heap heap = init_heap(1);
 
     size_t num_args = argc - 1;
 
@@ -70,5 +70,5 @@ void test_min_heap_2(int argc, char* argv[argc+1]) {
     }
     fprintf(stdout, "----------\n");
 
-    destroy_min_heap(&heap);
+    destroy_heap(&heap);
 }

@@ -41,7 +41,7 @@ bool node_is_smaller(heap_node a, heap_node b) {
     return a.key < b.key;
 }
 
-heap init_min_heap(size_t capacity) {
+heap init_heap(size_t capacity) {
     heap heap = { };
     if (capacity) {
         heap.array = malloc(capacity * sizeof(heap_node*));
@@ -55,7 +55,7 @@ heap init_min_heap(size_t capacity) {
     return heap;
 }
 
-void destroy_min_heap(heap* heap) {
+void destroy_heap(heap* heap) {
     if (heap) {
         for (size_t i = 0; i < heap->capacity; ++i) {
             if (heap->array[i]) {

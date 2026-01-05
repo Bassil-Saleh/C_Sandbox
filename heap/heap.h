@@ -24,8 +24,8 @@ void heapify_up_at_index(heap*, size_t, bool, bool(*smaller)(heap_node, heap_nod
 bool node_is_smaller(heap_node, heap_node);
 void heapify_down_at_index(heap*, size_t, bool, bool(*smaller)(heap_node, heap_node));
 
-heap init_min_heap(size_t);
-void destroy_min_heap(heap*);
+heap init_heap(size_t);
+void destroy_heap(heap*);
 
 void min_heap_insert(heap*, heap_node);
 void min_heap_remove(heap*);
