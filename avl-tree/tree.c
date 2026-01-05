@@ -65,3 +65,45 @@ void destroy_avl_node(avl_node* node) {
         free(node);
     }
 }
+
+void avl_tree_insert(avl_node* root, node_data data) {
+    if (root && data.key && data.name && data.name_len) {
+        avl_node* current = root;
+        while (current->left || current->right) {
+            if (data.key < current->data->key) {
+                if (current->left) {
+                    current = current->left;
+                } else {
+                    break;
+                }
+            } else if (data.key > current->data->key) {
+                if (current->right) {
+                    current = current->right;
+                } else {
+                    break;
+                }
+            } else {
+                // A node with the same key exists,
+                // don't insert anything
+                return;
+            }
+        }
+        if (data.key < current->data->key) {
+            current->left = init_avl_node(data);
+            // Allocation failed
+            if (!current->left) return;
+            // Allocation succeeded
+            current->left->parent = current;
+        } else if (data.key > current->data->key) {
+            current->right = init_avl_node(data);
+            // Allocation failed
+            if (!current->right) return;
+            // Allocation succeeded
+            current->right->parent = current;
+        } else {
+            // A node with the same key exists,
+            // don't insert anything
+            return;
+        }
+    }
+}
