@@ -107,7 +107,7 @@ void heapify_down_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller
     }
 }
 
-void min_heap_insert(heap* heap, heap_node node) {
+void heap_insert(heap* heap, heap_node node, bool is_min_heap) {
     if (heap && node.key && node.msg && node.msg_len) {
         heap_node* new = init_heap_node(node.key, node.msg, node.msg_len);
         // Allocation failed
@@ -134,11 +134,11 @@ void min_heap_insert(heap* heap, heap_node node) {
         }
         heap->array[heap->size] = new;
         heap->size++;
-        heapify_up_at_index(heap, heap->size-1, true, node_is_smaller);
+        heapify_up_at_index(heap, heap->size-1, is_min_heap, node_is_smaller);
     }
 }
 
-heap_node min_heap_peek(heap* heap) {
+heap_node heap_peek(heap* heap) {
     heap_node result = { };
     if (heap && heap->array[0]) {
         result.key = heap->array[0]->key;
@@ -148,7 +148,7 @@ heap_node min_heap_peek(heap* heap) {
     return result;
 }
 
-void min_heap_remove(heap* heap) {
+void heap_remove(heap* heap, bool is_min_heap) {
     if (heap && heap->size) {
         // Replace the root node with the node at the end of the array
         destroy_heap_node(heap->array[0]);
@@ -156,6 +156,6 @@ void min_heap_remove(heap* heap) {
         heap->array[heap->size - 1] = nullptr;
         heap->size--;
         // TODO: Heapify down
-        heapify_down_at_index(heap, 0, true, node_is_smaller);
+        heapify_down_at_index(heap, 0, is_min_heap, node_is_smaller);
     }
 }

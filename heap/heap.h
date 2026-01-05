@@ -17,7 +17,7 @@ struct heap {
     heap_node** array;
 };
 
-/* Helper functions to be used by min_heap functions */
+/* Helper functions to be used by heap functions */
 heap_node* init_heap_node(size_t, char*, size_t);
 void destroy_heap_node(heap_node*);
 void heapify_up_at_index(heap*, size_t, bool, bool(*smaller)(heap_node, heap_node));
@@ -27,8 +27,8 @@ void heapify_down_at_index(heap*, size_t, bool, bool(*smaller)(heap_node, heap_n
 heap init_heap(size_t);
 void destroy_heap(heap*);
 
-void min_heap_insert(heap*, heap_node);
-void min_heap_remove(heap*);
-heap_node min_heap_peek(heap*);
+void heap_insert(heap*, heap_node, bool);
+void heap_remove(heap*, bool);
+heap_node heap_peek(heap*);
 
 #endif

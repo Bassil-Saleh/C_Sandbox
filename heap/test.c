@@ -22,10 +22,10 @@ void test_min_heap_1(int argc, char* argv[argc+1]) {
             .msg = argv[i+1],
             .msg_len = strlen(argv[i+1]) + 1,
         };
-        min_heap_insert(&heap, new);
+        heap_insert(&heap, new, true);
     }
 
-    heap_node peek = min_heap_peek(&heap);
+    heap_node peek = heap_peek(&heap);
     fprintf(stdout, "peek.key = %zu\n", peek.key);
     fprintf(stdout, "peek.msg = ");
     print_char_array(peek.msg, peek.msg_len, true);
@@ -54,7 +54,7 @@ void test_min_heap_2(int argc, char* argv[argc+1]) {
             .msg = argv[i+1],
             .msg_len = strlen(argv[i+1]) + 1,
         };
-        min_heap_insert(&heap, new);
+        heap_insert(&heap, new, true);
     }
 
     // num_args + 4 to test what happens when you try to remove from an empty heap several times
@@ -66,7 +66,7 @@ void test_min_heap_2(int argc, char* argv[argc+1]) {
                 fprintf(stdout, ", key = %zu\n", heap.array[k]->key);
             }
         }
-        min_heap_remove(&heap);
+        heap_remove(&heap, true);
     }
     fprintf(stdout, "----------\n");
 
