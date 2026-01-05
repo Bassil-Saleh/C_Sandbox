@@ -11,7 +11,8 @@ int main(int argc, [[maybe_unused]] char* argv[argc+1]) {
         return EXIT_FAILURE;
     }
     // test_min_heap_1(argc, argv);
-    test_min_heap_2(argc, argv);
+    // test_min_heap_2(argc, argv);
+    test_max_heap_1(argc, argv);
 
     return EXIT_SUCCESS;
 }
