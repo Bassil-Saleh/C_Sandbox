@@ -12,7 +12,7 @@ void test_min_heap_1(int argc, char* argv[argc+1]) {
     time_t seed = time(nullptr);
     srand(seed);
 
-    min_heap heap = init_min_heap(1);
+    heap heap = init_min_heap(1);
 
     size_t num_args = argc - 1;
 
@@ -44,7 +44,7 @@ void test_min_heap_2(int argc, char* argv[argc+1]) {
     time_t seed = time(nullptr);
     srand(seed);
 
-    min_heap heap = init_min_heap(1);
+    heap heap = init_min_heap(1);
 
     size_t num_args = argc - 1;
 
