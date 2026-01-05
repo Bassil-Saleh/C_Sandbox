@@ -112,11 +112,32 @@ void avl_tree_insert(avl_node* root, node_data data) {
 }
 
 void destroy_avl_tree(avl_node* root) {
-    // TODO: implement AVL tree deletion.
     if (root) {
-        // Post-order traversal of AVL tree
-        // Push each node address twice:
-        // 1st pop means the node's left subtree has been traversed, and the right subtree should be traversed next.
-        // 2nd pop means the node's children have been traversed and said node should be deleted.
+        // Post-order traversal of AVL tree is used when deleting nodes.
+        // Each node is pushed twice because:
+        // 1st pop means the node's left subtree has been traversed,
+        // and the right subtree should be traversed next.
+        // 2nd pop means the node's children have been traversed 
+        // and said node should be deleted.
+        stack_node* stack = nullptr;
+        stack_push(&stack, (stack_val){ .avl_node = root });
+        stack_push(&stack, (stack_val){ .avl_node = root });
+
+        avl_node* current = root->left;
+        while (stack) {
+            while (current) {
+                stack_push(&stack, (stack_val){ .avl_node = current });
+                stack_push(&stack, (stack_val){ .avl_node = current });
+                current = current->left;
+            }
+            current = stack_peek(&stack).avl_node;
+            stack_pop(&stack);
+            if (stack && current && (current == stack_peek(&stack).avl_node)) {
+                current = current->right;
+            } else {
+                destroy_avl_node(current);
+                current = nullptr;
+            }
+        }
     }
 }

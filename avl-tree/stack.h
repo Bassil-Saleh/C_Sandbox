@@ -15,6 +15,7 @@ struct stack_node {
 
 void stack_push(stack_node** top, stack_val val);
 stack_val stack_pop(stack_node** top);
+stack_val stack_peek(stack_node** top);
 void stack_destroy(stack_node* top);
 
 #endif

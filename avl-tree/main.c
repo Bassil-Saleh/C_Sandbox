@@ -54,9 +54,10 @@ int main(int argc, [[maybe_unused]] char* argv[argc+1]) {
         fprintf(stdout, ", name_len = %zu\n", root->data->name_len);
     }
 
-    destroy_avl_node(root->left);
-    destroy_avl_node(root->right);
-    destroy_avl_node(root);
+    // destroy_avl_node(root->left);
+    // destroy_avl_node(root->right);
+    // destroy_avl_node(root);
+    destroy_avl_tree(root);
 
     return EXIT_SUCCESS;
 }
