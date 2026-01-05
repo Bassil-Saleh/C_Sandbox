@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "stack.h"
+
 node_data* init_node_data(avl_node_key key, char* name, size_t name_len) {
     node_data* new = nullptr;
     if (key && name && name_len) {
@@ -106,5 +108,15 @@ void avl_tree_insert(avl_node* root, node_data data) {
             // don't insert anything
             return;
         }
+    }
+}
+
+void destroy_avl_tree(avl_node* root) {
+    // TODO: implement AVL tree deletion.
+    if (root) {
+        // Post-order traversal of AVL tree
+        // Push each node address twice:
+        // 1st pop means the node's left subtree has been traversed, and the right subtree should be traversed next.
+        // 2nd pop means the node's children have been traversed and said node should be deleted.
     }
 }
