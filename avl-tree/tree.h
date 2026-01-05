@@ -3,9 +3,12 @@
 
 #include <stddef.h>
 
+/* NOTE: this is unsigned */
+typedef size_t avl_node_key;
+
 typedef struct node_data node_data;
 struct node_data {
-    size_t key;
+    avl_node_key key;
     char* name;
     size_t name_len;
 };
@@ -19,7 +22,7 @@ struct avl_node {
     int balance_factor;
 };
 
-node_data* init_node_data(size_t, char*, size_t);
+node_data* init_node_data(avl_node_key, char*, size_t);
 void destroy_node_data(node_data*);
 
 avl_node* init_avl_node(node_data);

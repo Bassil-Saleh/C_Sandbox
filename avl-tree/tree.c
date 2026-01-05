@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-node_data* init_node_data(size_t key, char* name, size_t name_len) {
+node_data* init_node_data(avl_node_key key, char* name, size_t name_len) {
     node_data* new = nullptr;
     if (key && name && name_len) {
         new = malloc(sizeof(node_data));
@@ -67,6 +67,7 @@ void destroy_avl_node(avl_node* node) {
 }
 
 void avl_tree_insert(avl_node* root, node_data data) {
+    // TODO: implement tree rebalancing after insertion
     if (root && data.key && data.name && data.name_len) {
         avl_node* current = root;
         while (current->left || current->right) {
