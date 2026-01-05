@@ -3,7 +3,8 @@
 
 #include <stddef.h>
 
-/* NOTE: this is unsigned */
+/* NOTE: if you make this signed or unsigned,
+** make sure the key comparison logic is adjusted accordingly. */
 typedef size_t avl_node_key;
 
 typedef struct node_data node_data;
@@ -30,7 +31,7 @@ void destroy_avl_node(avl_node*);
 void destroy_avl_tree(avl_node*);
 
 void avl_tree_insert(avl_node*, node_data);
-node_data avl_tree_get(avl_node*, node_data, bool(*compare)(node_data, node_data));
-void avl_tree_delete(avl_node*, node_data, bool(*compare)(node_data, node_data));
+node_data avl_tree_get(avl_node*, node_data, avl_node_key);
+void avl_tree_delete(avl_node*, node_data, avl_node_key);
 
 #endif
