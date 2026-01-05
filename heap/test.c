@@ -7,6 +7,7 @@
 #include <time.h>
 
 void test_min_heap_1(int argc, char* argv[argc+1]) {
+    /* Test min-heap insertion and peeking. */
     if (argc <= 1) return;
 
     time_t seed = time(nullptr);
@@ -39,6 +40,7 @@ void test_min_heap_1(int argc, char* argv[argc+1]) {
 }
 
 void test_min_heap_2(int argc, char* argv[argc+1]) {
+    /* Test min-heap insertion and removal. */
     if (argc <= 1) return;
 
     time_t seed = time(nullptr);
@@ -74,6 +76,7 @@ void test_min_heap_2(int argc, char* argv[argc+1]) {
 }
 
 void test_max_heap_1(int argc, char* argv[argc+1]) {
+    /* Test max-heap insertion and peeking. */
     if (argc <= 1) return;
 
     time_t seed = time(nullptr);
@@ -106,6 +109,7 @@ void test_max_heap_1(int argc, char* argv[argc+1]) {
 }
 
 void test_max_heap_2(int argc, char* argv[argc+1]) {
+    /* Test max-heap insertion and removal. */
     if (argc <= 1) return;
 
     time_t seed = time(nullptr);

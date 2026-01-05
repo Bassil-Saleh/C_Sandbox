@@ -3,6 +3,12 @@
 #include <string.h>
 
 heap_node* init_heap_node(size_t key, char* msg, size_t msg_len) {
+    /* Initialize and allocate a new heap node and return a pointer to it.
+    ** If allocation fails (or invalid parameters are given), return a nullptr.
+    **
+    ** :param key: used to determine the node's position during heapify operations.
+    ** :param msg: text data stored by the node.
+    ** :param msg_len: length of the node's text data. */
     heap_node* new = nullptr;
     if (key && msg && msg_len) {
         new = malloc(sizeof(heap_node));
@@ -30,6 +36,9 @@ heap_node* init_heap_node(size_t key, char* msg, size_t msg_len) {
 }
 
 void destroy_heap_node(heap_node* node) {
+    /* Given a non-null pointer to a heap_node, deallocate it and its data.
+    **
+    ** :param node: pointer to a heap_node struct. */
     if (node) {
         free(node->msg);
         free(node);
@@ -38,10 +47,20 @@ void destroy_heap_node(heap_node* node) {
 }
 
 bool node_is_smaller(heap_node a, heap_node b) {
+    /* Used by heapify operations after inserting 
+    ** or deleting a node from either a min-heap or a max-heap.
+    **
+    ** :param a: a heap_node struct.
+    ** :param b: another heap_node struct. */
     return a.key < b.key;
 }
 
 heap init_heap(size_t capacity) {
+    /* Initialize a new heap structure and allocate data for it.
+    ** If allocation fails (or capacity is zero), return a heap struct
+    ** where all its members are set to zero.
+    **
+    ** :param capacity: the # of items the heap can hold. */
     heap heap = { };
     if (capacity) {
         heap.array = malloc(capacity * sizeof(heap_node*));
@@ -56,6 +75,10 @@ heap init_heap(size_t capacity) {
 }
 
 void destroy_heap(heap* heap) {
+    /* Given a non-null pointer to a heap,
+    ** deallocate the data in the heap structure.
+    **
+    ** :param heap: a pointer to a heap struct. */
     if (heap) {
         for (size_t i = 0; i < heap->capacity; ++i) {
             if (heap->array[i]) {
@@ -71,6 +94,13 @@ void destroy_heap(heap* heap) {
 }
 
 void heapify_up_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller)(heap_node, heap_node)) {
+    /* Used after inserting a node into a heap to preserve heap ordering.
+    **
+    ** :param heap: a pointer to a heap struct.
+    ** :param i: the index of the node to be heapified.
+    ** :param is_min_heap: whether or not the given heap is a min-heap.
+    ** :param smaller: pointer to a function that, given two heap_node structs,
+    ** checks whether the 1st heap_node's key is smaller than the 2nd's. */
     if (heap && smaller && (i < heap->size)) {
         size_t parent = i ? ((i / 2) - ((i % 2 == 0) ? 1 : 0)) : 0;
         while (
@@ -91,6 +121,12 @@ void heapify_up_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller)(
 }
 
 void heapify_down_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller)(heap_node, heap_node)) {
+    /* Used after deleting a node from a heap to preserve heap ordering.
+    ** :param heap: a pointer to a heap struct.
+    ** :param i: the index of the node to be heapified.
+    ** :param is_min_heap: whether or not the given heap is a min-heap.
+    ** :param smaller: pointer to a function that, given two heap_node structs,
+    ** checks whether the 1st heap_node's key is smaller than the 2nd's. */
     if (heap && heap->size && (i < heap->size) && smaller) {
         while (true) {
             size_t swap_index = i;
@@ -129,6 +165,13 @@ void heapify_down_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller
 }
 
 void heap_insert(heap* heap, heap_node node, bool is_min_heap) {
+    /* Add a new node to a heap by allocating data for it.
+    ** If necessary, increase the size of the heap so it can hold the new node.
+    ** If allocation fails, leave the heap alone.
+    **
+    ** :param heap: a pointer to a heap struct.
+    ** :param node: a heap_node struct to be inserted into the given heap.
+    ** :param is_min_heap: whether or not the given heap is a min-heap. */
     if (heap && node.key && node.msg && node.msg_len) {
         heap_node* new = init_heap_node(node.key, node.msg, node.msg_len);
         // Allocation failed
@@ -160,6 +203,9 @@ void heap_insert(heap* heap, heap_node node, bool is_min_heap) {
 }
 
 heap_node heap_peek(heap* heap) {
+    /* Get the topmost node of a heap (if possible).
+    **
+    ** :param heap: a pointer to a heap struct. */
     heap_node result = { };
     if (heap && heap->array[0]) {
         result.key = heap->array[0]->key;
@@ -170,6 +216,10 @@ heap_node heap_peek(heap* heap) {
 }
 
 void heap_remove(heap* heap, bool is_min_heap) {
+    /* Remove a new node from a heap (if possible).
+    **
+    ** :param heap: a pointer to a heap struct.
+    ** :param is_min_heap: whether or not the given heap is a min-heap. */
     if (heap && heap->size) {
         // Replace the root node with the node at the end of the array
         destroy_heap_node(heap->array[0]);
