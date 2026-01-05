@@ -35,3 +35,33 @@ void destroy_node_data(node_data* data) {
         free(data);
     }
 }
+
+avl_node* init_avl_node(node_data data) {
+    avl_node* new = nullptr;
+    if (data.key && data.name && data.name_len) {
+        new = malloc(sizeof(avl_node));
+        // Allocation failed
+        if (!new) return new;
+        // Allocation succeeded
+        new->data = init_node_data(data.key, data.name, data.name_len);
+        if (!new->data) {
+            // Allocation failed
+            free(new);
+            new = nullptr;
+            return new;
+        }
+        // Allocation succeeded
+        new->balance_factor = 0;
+        new->left = nullptr;
+        new->parent = nullptr;
+        new->right = nullptr;
+    }
+    return new;
+}
+
+void destroy_avl_node(avl_node* node) {
+    if (node) {
+        destroy_node_data(node->data);
+        free(node);
+    }
+}
