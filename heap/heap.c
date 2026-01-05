@@ -73,7 +73,14 @@ void destroy_heap(heap* heap) {
 void heapify_up_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller)(heap_node, heap_node)) {
     if (heap && smaller && (i < heap->size)) {
         size_t parent = i ? ((i / 2) - ((i % 2 == 0) ? 1 : 0)) : 0;
-        while ((i > 0) && (heap->array[i]) && (heap->array[parent]) && !(smaller(*heap->array[parent], *heap->array[i]))) {
+        while (
+            (i > 0) &&
+            (heap->array[i]) &&
+            (heap->array[parent]) &&
+            // !(smaller(*heap->array[parent], *heap->array[i]))) {
+            (is_min_heap ?
+                (!(smaller(*heap->array[parent], *heap->array[i]))) :
+                ((smaller(*heap->array[parent], *heap->array[i]))))) {
             heap_node* temp = heap->array[i];
             heap->array[i] = heap->array[parent];
             heap->array[parent] = temp;
@@ -86,22 +93,36 @@ void heapify_up_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller)(
 void heapify_down_at_index(heap* heap, size_t i, bool is_min_heap, bool(*smaller)(heap_node, heap_node)) {
     if (heap && heap->size && (i < heap->size) && smaller) {
         while (true) {
-            size_t smallest = i;
+            size_t swap_index = i;
             size_t left = (2 * i) + 1;
             size_t right = (2 * i) + 2;
-            if ((left < heap->size) && (heap->array[left]) && (heap->array[smallest]) && (smaller(*heap->array[left], *heap->array[smallest]))) {
-                smallest = left;
+            if (
+                (left < heap->size) &&
+                (heap->array[left]) &&
+                (heap->array[swap_index]) &&
+                // (smaller(*heap->array[left], *heap->array[swap_index]))) {
+                (is_min_heap ?
+                    (smaller(*heap->array[left], *heap->array[swap_index])) :
+                    (!smaller(*heap->array[left], *heap->array[swap_index])))) {
+                swap_index = left;
             }
-            if ((right < heap->size) && (heap->array[right]) && (heap->array[smallest]) && (smaller(*heap->array[right], *heap->array[smallest]))) {
-                smallest = right;
+            if (
+                (right < heap->size) &&
+                (heap->array[right]) &&
+                (heap->array[swap_index]) &&
+                // (smaller(*heap->array[right], *heap->array[swap_index]))) {
+                (is_min_heap ?
+                    (smaller(*heap->array[right], *heap->array[swap_index])) :
+                    (!smaller(*heap->array[right], *heap->array[swap_index])))) {
+                swap_index = right;
             }
-            if (smallest == i) {
+            if (swap_index == i) {
                 break;
             } else {
                 heap_node* temp = heap->array[i];
-                heap->array[i] = heap->array[smallest];
-                heap->array[smallest] = temp;
-                i = smallest;
+                heap->array[i] = heap->array[swap_index];
+                heap->array[swap_index] = temp;
+                i = swap_index;
             }
         }
     }
