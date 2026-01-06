@@ -143,6 +143,59 @@ void avl_tree_insert(avl_node* root, node_data data) {
             }
             current = current->parent;
         }
+        // Find the 1st node on the path from the new node
+        // to the root with a balance factor of 2 or -2.
+        current = start;
+        avl_node* A = nullptr;
+        while (current) {
+            if ((current->balance_factor == 2) || (current->balance_factor == -2)) {
+                A = current;
+                break;
+            }
+            current = current->parent;
+        }
+        if (!A) return;
+        avl_node* B = nullptr;
+        avl_node* C = nullptr;
+        current = start;
+        while (current) {
+            if ((current == A->left) || (current == A->right)) {
+                B = current;
+                break;
+            }
+            current = current->parent;
+        }
+        if (!B) return;
+        current = start;
+        while (current) {
+            if ((current == B->left) || (current == B->right)) {
+                C = current;
+                break;
+            }
+            current = current->parent;
+        }
+        if (!C) return;
+        // Rotation cases
+        if ((A->right == B) && (B->right == C)) {
+            // Left rotation
+            ;
+        } else if ((A->left == B) && (B->left == C)) {
+            // Right rotation
+            ;
+        } else if ((A->right == B) && (B->left == C)) {
+            // Right-left rotation
+            ;
+        } else if ((A->left == B) && (B->right == C)) {
+            // Left-right rotation
+            ;
+        }
+        // After rotation, update the balance factors
+        // of A, B, C, and all nodes from A to the root.
+
+        // Then, on the path from A to the root,
+        // find the 1st node with a balance factor of 2 or -2,
+        // and perform another rotation.
+        // If no such node is found, return.
     }
 }
 
