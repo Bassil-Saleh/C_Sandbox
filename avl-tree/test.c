@@ -31,5 +31,5 @@ void test_avl_tree_1(int argc, char* argv[argc+1]) {
             });
     }
 
-    destroy_avl_tree(tree);
+    destroy_avl_tree(tree, true);
 }

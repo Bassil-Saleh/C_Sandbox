@@ -1,8 +1,10 @@
-#include "tree.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
+#include "tree.h"
 #include "stack.h"
+#include "util.h"
 
 node_data* init_node_data(avl_node_key key, char* name, size_t name_len) {
     node_data* new = nullptr;
@@ -91,27 +93,60 @@ void avl_tree_insert(avl_node* root, node_data data) {
                 return;
             }
         }
+        // Used to indicate where the new node was inserted
+        avl_node* start = nullptr;
         if (data.key < current->data->key) {
             current->left = init_avl_node(data);
             // Allocation failed
             if (!current->left) return;
             // Allocation succeeded
+            start = current->left;
             current->left->parent = current;
         } else if (data.key > current->data->key) {
             current->right = init_avl_node(data);
             // Allocation failed
             if (!current->right) return;
             // Allocation succeeded
+            start = current->right;
             current->right->parent = current;
         } else {
             // A node with the same key exists,
             // don't insert anything
             return;
         }
+        // Update the balance factors of all nodes from
+        // the new node's parent all the way to the root node.
+        // balance factor = (height of left subtree) - (height of right subtree)
+        if (!start) return;
+        current = start;
+        while (current) {
+            if (current->parent) {
+                if (current->parent->left == current) {
+                    // Current is the left child of parent
+                    if (current->parent->balance_factor < 0) {
+                        // Height increase of current is absorbed at its parent,
+                        // so don't update the other nodes.
+                        current->parent->balance_factor++;
+                        break;
+                    }
+                    current->parent->balance_factor++;
+                } else if (current->parent->right == current) {
+                    // Current is the right child of parent
+                    if (current->parent->balance_factor > 0) {
+                        // Height increase of current is absorbed at its parent,
+                        // so don't update the other nodes.
+                        current->parent->balance_factor--;
+                        break;
+                    }
+                    current->parent->balance_factor--;
+                }
+            }
+            current = current->parent;
+        }
     }
 }
 
-void destroy_avl_tree(avl_node* root) {
+void destroy_avl_tree(avl_node* root, bool debug) {
     if (root) {
         // Post-order traversal of AVL tree is used when deleting nodes.
         // Each node is pushed twice because:
@@ -135,7 +170,16 @@ void destroy_avl_tree(avl_node* root) {
             if (stack && current && (current == stack_peek(&stack).avl_node)) {
                 current = current->right;
             } else {
-                destroy_avl_node(current);
+                if (current) {
+                    if (debug) {
+                        fprintf(stdout, "key = %zu, ", current->data->key);
+                        fprintf(stdout, "name = ");
+                        print_char_array(current->data->name, current->data->name_len, false);
+                        fprintf(stdout, ", name_len = %zu, ", current->data->name_len);
+                        fprintf(stdout, "balance_factor = %d\n", current->balance_factor);
+                    }
+                    destroy_avl_node(current);
+                }
                 current = nullptr;
             }
         }
