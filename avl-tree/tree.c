@@ -70,10 +70,10 @@ void destroy_avl_node(avl_node* node) {
     }
 }
 
-void avl_tree_insert(avl_node* root, node_data data) {
+void avl_tree_insert(avl_node** root, node_data data) {
     // TODO: implement tree rebalancing after insertion
-    if (root && data.key && data.name && data.name_len) {
-        avl_node* current = root;
+    if (root && *root && data.key && data.name && data.name_len) {
+        avl_node* current = *root;
         while (current->left || current->right) {
             if (data.key < current->data->key) {
                 if (current->left) {
@@ -178,6 +178,20 @@ void avl_tree_insert(avl_node* root, node_data data) {
         // Rotation cases
         if ((A->right == B) && (B->right == C)) {
             // Left rotation
+            // A->right = B->left;
+            // if (B->left) {
+            //     B->left->parent = A;
+            // }
+            // B->left = A;
+            // B->parent = A->parent;
+            // if (A->parent) {
+            //     if (A->parent->left == A) {
+            //         A->parent->left = B;
+            //     } else {
+            //         A->parent->right = B;
+            //     }
+            // }
+            // A->parent = B;
             ;
         } else if ((A->left == B) && (B->left == C)) {
             // Right rotation

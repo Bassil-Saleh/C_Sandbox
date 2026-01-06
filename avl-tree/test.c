@@ -23,7 +23,7 @@ void test_avl_tree_1(int argc, char* argv[argc+1]) {
 
     for (size_t i = 2; i <= num_args; ++i) {
         avl_tree_insert(
-            tree,
+            &tree,
             (node_data) {
                 .key = (rand() % 10000) + 1,
                 .name = argv[i],
