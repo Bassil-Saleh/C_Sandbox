@@ -317,7 +317,7 @@ node_data avl_tree_get(avl_node* root, avl_node_key key, bool debug) {
     return result;
 }
 
-void avl_tree_delete_node(avl_node** root, avl_node_key key) {
+void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
     // TODO: implement binary search tree node deletion
     // TODO: implement rebalancing after node deletion
     if (root && *root && key) {
@@ -333,8 +333,20 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key) {
             }
         }
         // Target not found
-        if (!target) return;
+        if (!target) {
+            if (debug) {
+                fprintf(stdout, "Node with key %zu not found.\n", key);
+            }
+            return;
+        }
         // Target found:
+        if (debug) {
+            fprintf(stdout, "Found node: key = %zu, ", target->data->key);
+            fprintf(stdout, "name = ");
+            print_char_array(target->data->name, target->data->name_len, false);
+            fprintf(stdout, ", name_len = %zu, ", target->data->name_len);
+            fprintf(stdout, "balance_factor = %d\n", target->balance_factor);
+        }
         if (!target->left && !target->right) {
             // 1. Target has no children
             if (!target->parent) {

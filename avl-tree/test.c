@@ -130,7 +130,7 @@ void test_avl_tree_3(int argc, char* argv[argc+1]) {
     }
     fprintf(stdout, "------------------------------------------------------------\n");
     for (size_t i = 0; i < num_args; ++i) {
-        avl_tree_delete_node(&tree, keys[i]);
+        avl_tree_delete_node(&tree, keys[i], true);
     }
 
     destroy_avl_tree(tree, true);
