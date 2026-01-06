@@ -293,6 +293,30 @@ void avl_tree_insert(avl_node** root, node_data data) {
     }
 }
 
+node_data avl_tree_get(avl_node* root, avl_node_key key, bool debug) {
+    node_data result = { };
+    size_t num_traversed = 0;
+    if (root && key) {
+        avl_node* current = root;
+        while (current) {
+            if (key < current->data->key) {
+                num_traversed++;
+                current = current->left;
+            } else if (key > current->data->key) {
+                num_traversed++;
+                current = current->right;
+            } else {
+                result = *current->data;
+                break;
+            }
+        }
+    }
+    if (debug) {
+        fprintf(stdout, "# of traversed nodes: %zu\n", num_traversed);
+    }
+    return result;
+}
+
 void destroy_avl_tree(avl_node* root, bool debug) {
     if (root) {
         // Post-order traversal of AVL tree is used when deleting nodes.

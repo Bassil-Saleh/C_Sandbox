@@ -6,7 +6,8 @@
 #include "test.h"
 
 int main(int argc, [[maybe_unused]] char* argv[argc+1]) {
-    test_avl_tree_1(argc, argv);
+    // test_avl_tree_1(argc, argv);
+    test_avl_tree_2(argc, argv);
 
     return EXIT_SUCCESS;
 }
