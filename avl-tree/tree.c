@@ -149,7 +149,7 @@ void avl_tree_insert(avl_node** root, node_data data) {
             current = start;
             avl_node* A = nullptr;
             while (current) {
-                if ((current->balance_factor == 2) || (current->balance_factor == -2)) {
+                if ((current->balance_factor >= 2) || (current->balance_factor <= -2)) {
                     A = current;
                     break;
                 }
@@ -197,21 +197,9 @@ void avl_tree_insert(avl_node** root, node_data data) {
                     // B is now the root of the tree
                     *root = B;
                 }
-                // Update A's and C's balance factor
-                if (A->left && !A->right) {
-                    A->balance_factor = 1;
-                } else if (!A->left && A->right) {
-                    A->balance_factor = -1;
-                } else {
-                    A->balance_factor = 0;
-                }
-                if (C->left && !C->right) {
-                    C->balance_factor = 1;
-                } else if (!C->left && C->right) {
-                    C->balance_factor = -1;
-                } else {
-                    C->balance_factor = 0;
-                }
+                // Used to indicate where to start updating 
+                // balance factors of nodes from the path to the root.
+                start = B;
             } else if ((A->left == B) && (B->left == C)) {
                 // Right rotation
                 A->left = B->right;
@@ -232,21 +220,9 @@ void avl_tree_insert(avl_node** root, node_data data) {
                     // B is now the root of the tree
                     *root = B;
                 }
-                // Update A's and C's balance factor
-                if (A->left && !A->right) {
-                    A->balance_factor = 1;
-                } else if (!A->left && A->right) {
-                    A->balance_factor = -1;
-                } else {
-                    A->balance_factor = 0;
-                }
-                if (C->left && !C->right) {
-                    C->balance_factor = 1;
-                } else if (!C->left && C->right) {
-                    C->balance_factor = -1;
-                } else {
-                    C->balance_factor = 0;
-                }
+                // Used to indicate where to start updating 
+                // balance factors of nodes from the path to the root.
+                start = B;
             } else if ((A->right == B) && (B->left == C)) {
                 // Right-left rotation
                 A->right = C->left;
@@ -273,21 +249,9 @@ void avl_tree_insert(avl_node** root, node_data data) {
                     // C is now the root node
                     *root = C;
                 }
-                // Update A's and B's balance factor
-                if (A->left && !A->right) {
-                    A->balance_factor = 1;
-                } else if (!A->left && A->right) {
-                    A->balance_factor = -1;
-                } else {
-                    A->balance_factor = 0;
-                }
-                if (B->left && !B->right) {
-                    B->balance_factor = 1;
-                } else if (!B->left && B->right) {
-                    B->balance_factor = -1;
-                } else {
-                    B->balance_factor = 0;
-                }
+                // Used to indicate where to start updating 
+                // balance factors of nodes from the path to the root.
+                start = C;
             } else if ((A->left == B) && (B->right == C)) {
                 // Left-right rotation
                 A->left = C->right;
@@ -314,28 +278,36 @@ void avl_tree_insert(avl_node** root, node_data data) {
                     // C is now the root node
                     *root = C;
                 }
-                // Update A's and B's balance factor
-                if (A->left && !A->right) {
-                    A->balance_factor = 1;
-                } else if (!A->left && A->right) {
-                    A->balance_factor = -1;
-                } else {
-                    A->balance_factor = 0;
-                }
-                if (B->left && !B->right) {
-                    B->balance_factor = 1;
-                } else if (!B->left && B->right) {
-                    B->balance_factor = -1;
-                } else {
-                    B->balance_factor = 0;
-                }
+                // Used to indicate where to start updating 
+                // balance factors of nodes from the path to the root.
+                start = C;
             }
-            // Update the balance factors of all nodes from A to the root.
-            // Then, on the path from A to the root,
-            // find the 1st node with a balance factor of 2 or -2,
-            // and perform another rotation.
+            // Update the balance factors of nodes A, B, and C.
+            if (A->left && !A->right) {
+                A->balance_factor = 1;
+            } else if (!A->left && A->right) {
+                A->balance_factor = -1;
+            } else {
+                A->balance_factor = 0;
+            }
+            if (B->left && !B->right) {
+                B->balance_factor = 1;
+            } else if (!B->left && B->right) {
+                B->balance_factor = -1;
+            } else {
+                B->balance_factor = 0;
+            }
+            if (C->left && !C->right) {
+                C->balance_factor = 1;
+            } else if (!C->left && C->right) {
+                C->balance_factor = -1;
+            } else {
+                C->balance_factor = 0;
+            }
+            // At the next loop iteration, update the balance factors
+            // of nodes from start to the root, then find the 1st node
+            // whose balance factor is 2 or -2 and perform another rotation.
             // If no such node is found, return.
-            start = A;
         }
     }
 }
