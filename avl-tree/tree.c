@@ -93,7 +93,7 @@ void avl_tree_insert(avl_node** root, node_data data) {
                 return;
             }
         }
-        // Used to indicate where the new node was inserted
+        // Used to indicate where to start when traversing up to the root node
         avl_node* start = nullptr;
         if (data.key < current->data->key) {
             current->left = init_avl_node(data);
@@ -118,98 +118,225 @@ void avl_tree_insert(avl_node** root, node_data data) {
         // the new node's parent all the way to the root node.
         // balance factor = (height of left subtree) - (height of right subtree)
         if (!start) return;
-        current = start;
-        while (current) {
-            if (current->parent) {
-                if (current->parent->left == current) {
-                    // Current is the left child of parent
-                    if (current->parent->balance_factor < 0) {
-                        // Height increase of current is absorbed at its parent,
-                        // so don't update the other nodes.
+        while (true) {
+            current = start;
+            while (current) {
+                if (current->parent) {
+                    if (current->parent->left == current) {
+                        // Current is the left child of parent
+                        if (current->parent->balance_factor < 0) {
+                            // Height increase of current is absorbed at its parent,
+                            // so don't update the other nodes.
+                            current->parent->balance_factor++;
+                            break;
+                        }
                         current->parent->balance_factor++;
-                        break;
-                    }
-                    current->parent->balance_factor++;
-                } else if (current->parent->right == current) {
-                    // Current is the right child of parent
-                    if (current->parent->balance_factor > 0) {
-                        // Height increase of current is absorbed at its parent,
-                        // so don't update the other nodes.
+                    } else if (current->parent->right == current) {
+                        // Current is the right child of parent
+                        if (current->parent->balance_factor > 0) {
+                            // Height increase of current is absorbed at its parent,
+                            // so don't update the other nodes.
+                            current->parent->balance_factor--;
+                            break;
+                        }
                         current->parent->balance_factor--;
-                        break;
                     }
-                    current->parent->balance_factor--;
+                }
+                current = current->parent;
+            }
+            // Find the 1st node on the path from the new node
+            // to the root with a balance factor of 2 or -2.
+            current = start;
+            avl_node* A = nullptr;
+            while (current) {
+                if ((current->balance_factor == 2) || (current->balance_factor == -2)) {
+                    A = current;
+                    break;
+                }
+                current = current->parent;
+            }
+            if (!A) return;
+            avl_node* B = nullptr;
+            avl_node* C = nullptr;
+            current = start;
+            while (current) {
+                if ((current == A->left) || (current == A->right)) {
+                    B = current;
+                    break;
+                }
+                current = current->parent;
+            }
+            if (!B) return;
+            current = start;
+            while (current) {
+                if ((current == B->left) || (current == B->right)) {
+                    C = current;
+                    break;
+                }
+                current = current->parent;
+            }
+            if (!C) return;
+            // Rotation cases
+            if ((A->right == B) && (B->right == C)) {
+                // Left rotation
+                A->right = B->left;
+                if (B->left) {
+                    B->left->parent = A;
+                }
+                B->left = A;
+                B->parent = A->parent;
+                if (A->parent) {
+                    if (A->parent->left == A) {
+                        A->parent->left = B;
+                    } else {
+                        A->parent->right = B;
+                    }
+                }
+                A->parent = B;
+                if (!B->parent) {
+                    // B is now the root of the tree
+                    *root = B;
+                }
+                // Update A's and C's balance factor
+                if (A->left && !A->right) {
+                    A->balance_factor = 1;
+                } else if (!A->left && A->right) {
+                    A->balance_factor = -1;
+                } else {
+                    A->balance_factor = 0;
+                }
+                if (C->left && !C->right) {
+                    C->balance_factor = 1;
+                } else if (!C->left && C->right) {
+                    C->balance_factor = -1;
+                } else {
+                    C->balance_factor = 0;
+                }
+            } else if ((A->left == B) && (B->left == C)) {
+                // Right rotation
+                A->left = B->right;
+                if (B->right) {
+                    B->right->parent = A;
+                }
+                B->right = A;
+                B->parent = A->parent;
+                if (A->parent) {
+                    if (A->parent->left == A) {
+                        A->parent->left = B;
+                    } else {
+                        A->parent->right = B;
+                    }
+                }
+                A->parent = B;
+                if (!B->parent) {
+                    // B is now the root of the tree
+                    *root = B;
+                }
+                // Update A's and C's balance factor
+                if (A->left && !A->right) {
+                    A->balance_factor = 1;
+                } else if (!A->left && A->right) {
+                    A->balance_factor = -1;
+                } else {
+                    A->balance_factor = 0;
+                }
+                if (C->left && !C->right) {
+                    C->balance_factor = 1;
+                } else if (!C->left && C->right) {
+                    C->balance_factor = -1;
+                } else {
+                    C->balance_factor = 0;
+                }
+            } else if ((A->right == B) && (B->left == C)) {
+                // Right-left rotation
+                A->right = C->left;
+                if (C->left) {
+                    C->left->parent = A;
+                }
+                C->left = A;
+                B->left = C->right;
+                if (C->right) {
+                    C->right->parent = B;
+                }
+                C->right = B;
+                C->parent = A->parent;
+                if (A->parent) {
+                    if (A->parent->left == A) {
+                        A->parent->left = C;
+                    } else {
+                        A->parent->right = C;
+                    }
+                }
+                A->parent = C;
+                B->parent = C;
+                if (!C->parent) {
+                    // C is now the root node
+                    *root = C;
+                }
+                // Update A's and B's balance factor
+                if (A->left && !A->right) {
+                    A->balance_factor = 1;
+                } else if (!A->left && A->right) {
+                    A->balance_factor = -1;
+                } else {
+                    A->balance_factor = 0;
+                }
+                if (B->left && !B->right) {
+                    B->balance_factor = 1;
+                } else if (!B->left && B->right) {
+                    B->balance_factor = -1;
+                } else {
+                    B->balance_factor = 0;
+                }
+            } else if ((A->left == B) && (B->right == C)) {
+                // Left-right rotation
+                A->left = C->right;
+                if (C->right) {
+                    C->right->parent = A;
+                }
+                C->right = A;
+                B->right = C->left;
+                if (C->left) {
+                    C->left->parent = B;
+                }
+                C->left = B;
+                C->parent = A->parent;
+                if (A->parent) {
+                    if (A->parent->left == A) {
+                        A->parent->left = C;
+                    } else {
+                        A->parent->right = C;
+                    }
+                }
+                A->parent = C;
+                B->parent = C;
+                if (!C->parent) {
+                    // C is now the root node
+                    *root = C;
+                }
+                // Update A's and B's balance factor
+                if (A->left && !A->right) {
+                    A->balance_factor = 1;
+                } else if (!A->left && A->right) {
+                    A->balance_factor = -1;
+                } else {
+                    A->balance_factor = 0;
+                }
+                if (B->left && !B->right) {
+                    B->balance_factor = 1;
+                } else if (!B->left && B->right) {
+                    B->balance_factor = -1;
+                } else {
+                    B->balance_factor = 0;
                 }
             }
-            current = current->parent;
+            // Update the balance factors of all nodes from A to the root.
+            // Then, on the path from A to the root,
+            // find the 1st node with a balance factor of 2 or -2,
+            // and perform another rotation.
+            // If no such node is found, return.
+            start = A;
         }
-        // Find the 1st node on the path from the new node
-        // to the root with a balance factor of 2 or -2.
-        current = start;
-        avl_node* A = nullptr;
-        while (current) {
-            if ((current->balance_factor == 2) || (current->balance_factor == -2)) {
-                A = current;
-                break;
-            }
-            current = current->parent;
-        }
-        if (!A) return;
-        avl_node* B = nullptr;
-        avl_node* C = nullptr;
-        current = start;
-        while (current) {
-            if ((current == A->left) || (current == A->right)) {
-                B = current;
-                break;
-            }
-            current = current->parent;
-        }
-        if (!B) return;
-        current = start;
-        while (current) {
-            if ((current == B->left) || (current == B->right)) {
-                C = current;
-                break;
-            }
-            current = current->parent;
-        }
-        if (!C) return;
-        // Rotation cases
-        if ((A->right == B) && (B->right == C)) {
-            // Left rotation
-            // A->right = B->left;
-            // if (B->left) {
-            //     B->left->parent = A;
-            // }
-            // B->left = A;
-            // B->parent = A->parent;
-            // if (A->parent) {
-            //     if (A->parent->left == A) {
-            //         A->parent->left = B;
-            //     } else {
-            //         A->parent->right = B;
-            //     }
-            // }
-            // A->parent = B;
-            ;
-        } else if ((A->left == B) && (B->left == C)) {
-            // Right rotation
-            ;
-        } else if ((A->right == B) && (B->left == C)) {
-            // Right-left rotation
-            ;
-        } else if ((A->left == B) && (B->right == C)) {
-            // Left-right rotation
-            ;
-        }
-        // After rotation, update the balance factors
-        // of A, B, C, and all nodes from A to the root.
-
-        // Then, on the path from A to the root,
-        // find the 1st node with a balance factor of 2 or -2,
-        // and perform another rotation.
-        // If no such node is found, return.
     }
 }
 
