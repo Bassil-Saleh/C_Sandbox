@@ -30,7 +30,7 @@ avl_node* init_avl_node(node_data);
 void destroy_avl_node(avl_node*);
 void destroy_avl_tree(avl_node*, bool);
 
-void avl_tree_rotate(avl_node**, avl_node*, avl_node*, avl_node*);
+avl_node* avl_tree_rotate(avl_node**, avl_node*, avl_node*, avl_node*);
 void avl_tree_insert(avl_node**, node_data);
 node_data avl_tree_get(avl_node*, avl_node_key, bool);
 void avl_tree_delete_node(avl_node**, avl_node_key, bool);
