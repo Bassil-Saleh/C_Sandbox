@@ -71,7 +71,7 @@ void destroy_avl_node(avl_node* node) {
 }
 
 avl_node* avl_tree_rotate(avl_node** root, avl_node* A, avl_node* B, avl_node* C) {
-    avl_node* new_start = nullptr;
+    avl_node* subtree_root = nullptr;
     if (root && *root && A && B && C) {
         // Rotation cases
         if ((A->right == B) && (B->right == C)) {
@@ -94,7 +94,7 @@ avl_node* avl_tree_rotate(avl_node** root, avl_node* A, avl_node* B, avl_node* C
                 // B is now the root of the tree
                 *root = B;
             }
-            new_start = B->parent;
+            subtree_root = B;
         } else if ((A->left == B) && (B->left == C)) {
             // Right rotation
             A->left = B->right;
@@ -115,7 +115,7 @@ avl_node* avl_tree_rotate(avl_node** root, avl_node* A, avl_node* B, avl_node* C
                 // B is now the root of the tree
                 *root = B;
             }
-            new_start = B->parent;
+            subtree_root = B;
         } else if ((A->right == B) && (B->left == C)) {
             // Right-left rotation
             A->right = C->left;
@@ -142,7 +142,7 @@ avl_node* avl_tree_rotate(avl_node** root, avl_node* A, avl_node* B, avl_node* C
                 // C is now the root node
                 *root = C;
             }
-            new_start = C->parent;
+            subtree_root = C;
         } else if ((A->left == B) && (B->right == C)) {
             // Left-right rotation
             A->left = C->right;
@@ -169,32 +169,10 @@ avl_node* avl_tree_rotate(avl_node** root, avl_node* A, avl_node* B, avl_node* C
                 // C is now the root node
                 *root = C;
             }
-            new_start = C->parent;
-        }
-        // Update the balance factors of nodes A, B, and C.
-        if (A->left && !A->right) {
-            A->balance_factor = 1;
-        } else if (!A->left && A->right) {
-            A->balance_factor = -1;
-        } else {
-            A->balance_factor = 0;
-        }
-        if (B->left && !B->right) {
-            B->balance_factor = 1;
-        } else if (!B->left && B->right) {
-            B->balance_factor = -1;
-        } else {
-            B->balance_factor = 0;
-        }
-        if (C->left && !C->right) {
-            C->balance_factor = 1;
-        } else if (!C->left && C->right) {
-            C->balance_factor = -1;
-        } else {
-            C->balance_factor = 0;
+            subtree_root = C;
         }
     }
-    return new_start;
+    return subtree_root;
 }
 
 void avl_tree_insert(avl_node** root, node_data data) {
@@ -291,6 +269,28 @@ void avl_tree_insert(avl_node** root, node_data data) {
                     }
                     if (!C) return;
                     avl_tree_rotate(root, A, B, C);
+                    // Update the balance factors of nodes A, B, and C.
+                    if (A->left && !A->right) {
+                        A->balance_factor = 1;
+                    } else if (!A->left && A->right) {
+                        A->balance_factor = -1;
+                    } else {
+                        A->balance_factor = 0;
+                    }
+                    if (B->left && !B->right) {
+                        B->balance_factor = 1;
+                    } else if (!B->left && B->right) {
+                        B->balance_factor = -1;
+                    } else {
+                        B->balance_factor = 0;
+                    }
+                    if (C->left && !C->right) {
+                        C->balance_factor = 1;
+                    } else if (!C->left && C->right) {
+                        C->balance_factor = -1;
+                    } else {
+                        C->balance_factor = 0;
+                    }
                     return;
                 }
             }
