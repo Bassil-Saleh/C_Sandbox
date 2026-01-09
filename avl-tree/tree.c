@@ -324,7 +324,6 @@ node_data avl_tree_get(avl_node* root, avl_node_key key, bool debug) {
 }
 
 void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
-    // TODO: implement binary search tree node deletion
     // TODO: implement rebalancing after node deletion
     if (root && *root && key) {
         avl_node* target = *root;
@@ -353,57 +352,75 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
             fprintf(stdout, ", name_len = %zu, ", target->data->name_len);
             fprintf(stdout, "balance_factor = %d\n", target->balance_factor);
         }
+        // Used to indicate where to start updating balance factors after deleting a node.
+        avl_node* start = nullptr;
+        // Used to keep track of whether the node being updated was either a left child or a right child.
+        bool is_left_child = false;
         if (!target->left && !target->right) {
             // 1. Target has no children
+            start = target->parent;
             if (!target->parent) {
                 // Target is the root node
                 destroy_avl_node(target);
                 *root = nullptr;
+                // There's nothing in the tree to rebalance
+                return;
             } else {
                 // Target is not the root node
                 if (target->parent->left == target) {
+                    is_left_child = true;
                     target->parent->left = nullptr;
                 } else {
+                    is_left_child = false;
                     target->parent->right = nullptr;
                 }
                 destroy_avl_node(target);
             }
             // TODO: implement rebalancing after node deletion
-            return;
         } else if (target->left && !target->right) {
             // 2a. Target has just a left child
+            start = target->parent;
             target->left->parent = target->parent;
             if (!target->parent) {
                 // Target is the root node
                 *root = target->left;
+                destroy_avl_node(target);
+                // Target has no ancestors to rebalance
+                return;
             } else {
                 // Target has a parent
                 if (target->parent->left == target) {
+                    is_left_child = true;
                     target->parent->left = target->left;
                 } else {
+                    is_left_child = false;
                     target->parent->right = target->left;
                 }
             }
             destroy_avl_node(target);
             // TODO: implement rebalancing after node deletion
-            return;
         } else if (!target->left && target->right) {
             // 2b. Target has just a right child
+            start = target->parent;
             target->right->parent = target->parent;
             if (!target->parent) {
                 // Target is the root node
                 *root = target->right;
+                destroy_avl_node(target);
+                // Target has no ancestors to rebalance
+                return;
             } else {
                 // Target has a parent
                 if (target->parent->left == target) {
+                    is_left_child = true;
                     target->parent->left = target->right;
                 } else {
+                    is_left_child = false;
                     target->parent->right = target->right;
                 }
             }
             destroy_avl_node(target);
             // TODO: implement rebalancing after node deletion
-            return;
         } else {
             // 3. Target has two children
             // Find the deepest leftmost node in the target's right subtree
@@ -411,19 +428,26 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
             while (smallest->left) {
                 smallest = smallest->left;
             }
+            // After replacing target with smallest:
+            // 1. If the parent of smallest is target, then the nodes from smallest and its ancestors need their balance factors updated.
+            // 2. If the parent of smallest is not target, then the nodes from smallest's parent and its ancestors need their balance factors updated.
+            // In either case, is_left_child = true since it is the deepest leftmost node of a subtree.
             if (!target->parent) {
                 // Target is the root node
                 if (smallest->parent == target) {
                     // The deepest leftmost node happens to be the target's right child
+                    start = smallest;
+                    is_left_child = true;
                     smallest->parent = target->parent;
                     smallest->left = target->left;
                     target->left->parent = smallest;
                     *root = smallest;
                     destroy_avl_node(target);
                     // TODO: implement rebalancing after node deletion
-                    return;
                 } else {
                     // The deepest leftmost node is not the target's right child
+                    start = smallest->parent;
+                    is_left_child = true;
                     avl_node* parent_of_smallest = smallest->parent;
                     smallest->parent = target->parent;
                     parent_of_smallest->left = smallest->right;
@@ -437,7 +461,6 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                     *root = smallest;
                     destroy_avl_node(target);
                     // TODO: implement rebalancing after node deletion
-                    return;
                 }
             } else {
                 // Target has a parent
@@ -448,14 +471,17 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 }
                 if (smallest->parent == target) {
                     // The deepest leftmost node happens to be the target's right child
+                    start = smallest;
+                    is_left_child = true;
                     smallest->parent = target->parent;
                     smallest->left = target->left;
                     target->left->parent = smallest;
                     destroy_avl_node(target);
                     // TODO: implement rebalancing after node deletion
-                    return;
                 } else {
                     // The deepest leftmost node is not the target's right child
+                    start = smallest->parent;
+                    is_left_child = true;
                     avl_node* parent_of_smallest = smallest->parent;
                     smallest->parent = target->parent;
                     smallest->left = target->left;
@@ -469,11 +495,10 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                     target->right->parent = smallest;
                     destroy_avl_node(target);
                     // TODO: implement rebalancing after node deletion
-                    return;
                 }
             }
             // TODO: implement rebalancing after node deletion
-            return;
+            if (!start) return;
         }
     }
 }
