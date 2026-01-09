@@ -499,6 +499,87 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
             }
             // TODO: implement rebalancing after node deletion
             if (!start) return;
+            avl_node* current = start;
+            while (current) {
+                if (is_left_child) {
+                    if (!current->balance_factor) {
+                        // The height decreased caused by deleting
+                        // the target node is absorbed at its parent,
+                        // so don't update the other nodes' balance factors.
+                        current->balance_factor--;
+                        return;
+                    }
+                    current->balance_factor--;
+                } else {
+                    if (!current->balance_factor) {
+                        // The height decreased caused by deleting
+                        // the target node is absorbed at its parent,
+                        // so don't update the other nodes' balance factors.
+                        current->balance_factor++;
+                        return;
+                    }
+                    current->balance_factor++;
+                }
+                if ((current->balance_factor <= -2) || (current->balance_factor >= 2)) {
+                    // Find nodes A, B, and C, perform a rotation,
+                    // update A, B, and C's balance factors,
+                    // then update the balance factors of
+                    // the ancestors of A, B, and C.
+                    avl_node* A = current;
+                    avl_node* B = nullptr;
+                    avl_node* C = nullptr;
+                    if (!A->left && !A->right) return;
+                    // Pick B using a child from A
+                    if (A->left && !A->right) {
+                        B = A->left;
+                    } else if (!A->left && A->right) {
+                        B = A->right;
+                    } else {
+                        // Pick the taller child of the two
+                        int left_bf = A->left->balance_factor;
+                        int right_bf = A->right->balance_factor;
+                        if (left_bf < 0) left_bf = -left_bf;
+                        if (right_bf < 0) right_bf = -right_bf;
+                        if (left_bf > right_bf) {
+                            B = A->left;
+                        } else {
+                            B = A->right;
+                        }
+                    }
+                    if (!B || (!B->left && !B->right)) return;
+                    // Pick C using a child from B
+                    if (B->left && !B->right) {
+                        C = B->left;
+                    } else if (!B->left && B->right) {
+                        C = B->right;
+                    } else {
+                        // Pick the taller child of the two
+                        int left_bf = B->left->balance_factor;
+                        int right_bf = B->right->balance_factor;
+                        if (left_bf < 0) left_bf = -left_bf;
+                        if (right_bf < 0) right_bf = -right_bf;
+                        if (left_bf > right_bf) {
+                            C = B->left;
+                        } else {
+                            C = B->right;
+                        }
+                    }
+                    // Perform the appropriate rotation (and update
+                    // the tree's root if necessary), updating
+                    // A, B, and C's balance factors after rotating.
+                    current = avl_tree_rotate(root, A, B, C);
+                    // No more ancestors to rebalance
+                    if (!current) return;
+                }
+                if (current->parent) {
+                    if (current->parent->left == current) {
+                        is_left_child = true;
+                    } else {
+                        is_left_child = false;
+                    }
+                }
+                current = current->parent;
+            }
         }
     }
 }
