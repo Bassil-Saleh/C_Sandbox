@@ -4,5 +4,6 @@
 void test_avl_tree_1(int, char**);
 void test_avl_tree_2(int, char**);
 void test_avl_tree_3(int, char**);
+void test_avl_tree_4();
 
 #endif

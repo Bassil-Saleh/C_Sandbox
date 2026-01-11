@@ -136,3 +136,50 @@ void test_avl_tree_3(int argc, char* argv[argc+1]) {
     destroy_avl_tree(tree, true);
     free(keys);
 }
+
+void test_avl_tree_4() {
+    size_t keys[] = {
+        9013,
+        9773,
+        7350,
+        6212,
+        6893,
+        6321,
+        2871,
+    };
+    size_t num_keys = sizeof(keys) / sizeof(keys[0]);
+    char name[] = {'a', '\0'};
+    size_t name_len = sizeof(name) / sizeof(name[0]);
+    avl_node* tree = init_avl_node(
+        (node_data) {
+            .key = keys[0],
+            .name = name,
+            .name_len = name_len,
+        }
+    );
+    for (size_t i = 1; i < num_keys; ++i) {
+        name[0]++;
+        avl_tree_insert(
+            &tree,
+            (node_data) {
+                .key = keys[i],
+                .name = name,
+                .name_len = name_len,
+            }
+        );
+    }
+    for (size_t i = 0; i < num_keys; ++i) {
+        node_data result = avl_tree_get(tree, keys[i], true);
+        fprintf(stdout, "result.key = %zu, ", result.key);
+        if (result.name) {
+            fprintf(stdout, "result.name = ");
+            print_char_array(result.name, result.name_len, false);
+        }
+        fprintf(stdout, ", result.name_len = %zu\n", result.name_len);
+    }
+    for (size_t i = 0; i < num_keys; ++i) {
+        avl_tree_delete_node(&tree, keys[i], true);
+    }
+
+    destroy_avl_tree(tree, true);
+}
