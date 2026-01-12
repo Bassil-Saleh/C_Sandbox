@@ -328,24 +328,36 @@ void avl_tree_insert(avl_node** root, node_data data) {
                     if (B->balance_factor == 1) {
                         // Right-left rotation
                         if (C->balance_factor > 0) {
+                            // A's subtrees now both have the same height,
+                            // and B's right subtree is now higher than its left subtree.
                             A->balance_factor = 0;
                             B->balance_factor = -1;
                         } else if (C->balance_factor < 0) {
+                            // A's right subtree is now shorter than its left subtree,
+                            // and B's subtrees now both have the same height.
                             A->balance_factor = 1;
                             B->balance_factor = 0;
                         } else {
+                            // A's subtrees now both have the same height,
+                            // and B's subtrees now both have the same height.
                             A->balance_factor = 0;
                             B->balance_factor = 0;
                         }
                     } else {
                         // Left-right rotation
                         if (C->balance_factor > 0) {
+                            // A's left subtree is now shorter than its right subtree,
+                            // and B's subtrees now both have the same height.
                             A->balance_factor = -1;
                             B->balance_factor = 0;
                         } else if (C->balance_factor < 0) {
+                            // A's subtrees now both have the same height,
+                            // and B's right subtree is now shorter than its left subtree.
                             A->balance_factor = 0;
                             B->balance_factor = 1;
                         } else {
+                            // A's subtrees now both have the same height,
+                            // and B's subtrees now both have the same height.
                             A->balance_factor = 0;
                             B->balance_factor = 0;
                         }
@@ -659,7 +671,7 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 break;
             }
             if (!current->balance_factor) {
-                // This implies that the balance factor of current was either +1 or -1,
+                // This implies that the balance factor of current was previously either +1 or -1,
                 // which means that the height of the subtree rooted at current decreased,
                 // which means we need to update the balance factors of current's ancestors.
                 prev = current;
@@ -685,30 +697,28 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 if (!subtree_root) break;
 
                 if (!B->balance_factor) {
-                    // This implies that B had at least one child before the rotation,
-                    // which means that after a single rotation,
-                    // the child will now be connected to A.
-                    // It also means that the height of the subtree rooted at B
-                    // did not change after the rotation, which means B's ancestors
-                    // should not have their balance factors updated.
+                    // B's subtrees both had the same height before the rotation.
                     if (A->balance_factor == 2) {
                         // Right rotation occured.
-                        // B's right child became A's left child,
-                        // and B's right subtree now includes A and A's left child.
+                        // A's left subtree became higher than its right subtree,
+                        // and B's right subtree became higher than its left subtree.
                         A->balance_factor = 1;
                         B->balance_factor = -1;
                     } else {
                         // Left rotation occured.
-                        // B's left child became A's right child,
-                        // and B's left subtree now includes A and A's right child.
+                        // A's right subtree became higher than its left subtree,
+                        // and B's left subtree became higher than its right subtree.
                         A->balance_factor = -1;
                         B->balance_factor = 1;
                     }
+                    // The height of the subtree rooted at B did not change
+                    // after the rotation, so B's ancestors should not have
+                    // their balance factors updated.
                     break;
                 }
-                // B did not have a child before the rotation,
-                // and the height of the subtree rooted at B has changed,
-                // so we need to continue updating B's ancestors.
+                // B's subtree's did not have the same height before the rotation,
+                // which means the height of the subtree rooted at B has changed
+                // after the rotation, so we need to continue updating B's ancestors.
                 A->balance_factor = 0;
                 B->balance_factor = 0;
 
@@ -728,42 +738,42 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
             if (B->balance_factor == 1) {
                 // Right-left rotation occured.
                 if (C->balance_factor == 0) {
-                    // C had a left and right child before the rotation.
-                    // After the rotation, C's left child became B's right child,
-                    // and C's right child became A's left child.
+                    // C's subtrees were both the same height before the rotation.
+                    // After the rotation, A's subtrees now both have the same height,
+                    // and B's subtrees now both have the same height.
                     A->balance_factor = 0;
                     B->balance_factor = 0;
                 } else if (C->balance_factor == 1) {
-                    // C had just a left child before the rotation.
-                    // After the rotation, C's left child became B's right child,
-                    // and A now just has its own right child.
+                    // C's left subtree was higher than its right subtree before the rotation.
+                    // After the rotation, A's subtrees now both have the same height,
+                    // and B's right subtree is now taller than its left subtree.
                     A->balance_factor = 0;
                     B->balance_factor = -1;
                 } else {
-                    // C had just a right child before the rotation.
-                    // After the rotation, C's right child became A's left child,
-                    // and B now just has its own left child.
+                    // C's right subtree was higher than its left subtree before the rotation.
+                    // After the rotation, A's right subtree became shorter than its left subtree,
+                    // and B's subtrees now both have the same height.
                     A->balance_factor = 1;
                     B->balance_factor = 0;
                 }
             } else {
                 // Left-right rotation occured.
                 if (C->balance_factor == 0) {
-                    // C had a left and right child before the rotation.
-                    // After the rotation, C's left child became B's right child,
-                    // and C's right child became A's left child.
+                    // C's subtrees both had the same height before the rotation.
+                    // After the rotation, A's subtrees now both have the same height,
+                    // and B's subtrees now both have the same height.
                     A->balance_factor = 0;
                     B->balance_factor = 0;
                 } else if (C->balance_factor == 1) {
-                    // C had just a left child before the rotation.
-                    // After the rotation, C's left child became B's right child,
-                    // and A now just has its own right child.
+                    // C's left subtree was higher than its right subtree before the rotation.
+                    // After the rotation, A's left subtree became shorter than its right subtree,
+                    // and B's subtrees now both have the same height.
                     A->balance_factor = -1;
                     B->balance_factor = 0;
                 } else {
-                    // C had just a right child before the rotation.
-                    // After the rotation, C's right child became A's left child,
-                    // and B now just has its own left child.
+                    // C's right subtree was higher than its left subtree before the rotation.
+                    // After the rotation, A's subtrees now both have the same height,
+                    // and B's right subtree became shorter than its left subtree.
                     A->balance_factor = 0;
                     B->balance_factor = 1;
                 }
