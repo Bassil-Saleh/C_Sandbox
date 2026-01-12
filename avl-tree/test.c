@@ -220,3 +220,45 @@ void test_avl_tree_4() {
     destroy_avl_tree(tree, true);
     free(keys);
 }
+
+void test_avl_tree_5() {
+    /* Test out retrieval after inserting a lot of keys. */
+    time_t seed = time(nullptr);
+    srand(seed);
+
+    size_t num_keys = 100000;
+    avl_node_key* keys = malloc(num_keys * sizeof(avl_node_key));
+    // Allocation failed
+    if (!keys) return;
+    // Allocation succeeded
+    for (size_t i = 0; i < num_keys; ++i) {
+        keys[i] = (rand() % 100000000) + 1;
+    }
+
+    // Insert all the keys
+    avl_node* tree = init_avl_node(
+        (node_data) {
+            .key = keys[0],
+            .name = "test",
+            .name_len = strlen("test") + 1,
+        }
+    );
+    for (size_t i = 1; i < num_keys; ++i) {
+        avl_tree_insert(
+            &tree,
+            (node_data) {
+                .key = keys[i],
+                .name = "test",
+                .name_len = strlen("test") + 1,
+            }
+        );
+    }
+    // Retrieve all the keys
+    for (size_t i = 0; i < num_keys; ++i) {
+        avl_tree_get(tree, keys[i], true);
+    }
+    fprintf(stdout, "------------------------------------------------------------\n");
+
+    destroy_avl_tree(tree, true);
+    free(keys);
+}
