@@ -253,7 +253,7 @@ void avl_tree_insert(avl_node** root, node_data data) {
                 if (current->parent->left == current) {
                     // Current is the left child of parent
                     current->parent->balance_factor++;
-                    if (!current->parent->balance_factor) {
+                    if (current->parent->balance_factor == 0) {
                         // The height increased caused by current
                         // has been absorbed by its parent,
                         // which means the height of the
@@ -263,7 +263,7 @@ void avl_tree_insert(avl_node** root, node_data data) {
                 } else {
                     // Current is the right child of parent
                     current->parent->balance_factor--;
-                    if (!current->parent->balance_factor) {
+                    if (current->parent->balance_factor == 0) {
                         // The height increased caused by current
                         // has been absorbed by its parent,
                         // which means the height of the
@@ -291,7 +291,7 @@ void avl_tree_insert(avl_node** root, node_data data) {
                         avl_tree_rotate(root, A, B, C);
                         if (A->balance_factor == -2) {
                             // Left rotation
-                            if (!B->balance_factor) {
+                            if (B->balance_factor == 0) {
                                 // A's right subtree became higher than its left subtree,
                                 // and B's left subtree became higher than its right subtree.
                                 A->balance_factor = -1;
@@ -304,7 +304,7 @@ void avl_tree_insert(avl_node** root, node_data data) {
                             }
                         } else {
                             // Right rotation
-                            if (!B->balance_factor) {
+                            if (B->balance_factor == 0) {
                                 // A's left subtree became higher than its right subtree,
                                 // and B's right subtree became higher than its left subtree.
                                 A->balance_factor = 1;
@@ -670,7 +670,7 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 // which means we shouldn't update its ancestor's balance factors.
                 break;
             }
-            if (!current->balance_factor) {
+            if (current->balance_factor == 0) {
                 // This implies that the balance factor of current was previously either +1 or -1,
                 // which means that the height of the subtree rooted at current decreased,
                 // which means we need to update the balance factors of current's ancestors.
@@ -696,7 +696,7 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 // You need the subtree's root in order to continue updating balance factors.
                 if (!subtree_root) break;
 
-                if (!B->balance_factor) {
+                if (B->balance_factor == 0) {
                     // B's subtrees both had the same height before the rotation.
                     if (A->balance_factor == 2) {
                         // Right rotation occured.
