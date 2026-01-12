@@ -197,7 +197,13 @@ void avl_tree_insert(avl_node** root, node_data data) {
                 return;
             }
         }
-        // Used to indicate where to start when traversing up to the root node
+        // Used to indicate where to start
+        // updating balance factors after insertion.
+        // Note that start begins at the inserted node
+        // because the way balance factors are updated
+        // depends on whether the ancestor's child
+        /// (on the path from the inserted node to the root node)
+        // is a left child or right child.
         avl_node* start = nullptr;
         if (data.key < current->data->key) {
             current->left = init_avl_node(data);
@@ -228,69 +234,108 @@ void avl_tree_insert(avl_node** root, node_data data) {
             if (current->parent) {
                 if (current->parent->left == current) {
                     // Current is the left child of parent
-                    if (current->parent->balance_factor < 0) {
-                        // Height increase of current is absorbed at its parent,
-                        // so don't update the other nodes.
-                        current->parent->balance_factor++;
-                        return;
-                    }
                     current->parent->balance_factor++;
-                } else if (current->parent->right == current) {
-                    // Current is the right child of parent
-                    if (current->parent->balance_factor > 0) {
-                        // Height increase of current is absorbed at its parent,
-                        // so don't update the other nodes.
-                        current->parent->balance_factor--;
+                    if (!current->parent->balance_factor) {
+                        // The height increased caused by current
+                        // has been absorbed by its parent,
+                        // which means the height of the
+                        // parent's ancestors hasn't changed.
                         return;
                     }
+                } else {
+                    // Current is the right child of parent
                     current->parent->balance_factor--;
+                    if (!current->parent->balance_factor) {
+                        // The height increased caused by current
+                        // has been absorbed by its parent,
+                        // which means the height of the
+                        // parent's ancestors hasn't changed.
+                        return;
+                    }
                 }
-                if ((current->parent->balance_factor >= 2) || (current->parent->balance_factor <= -2)) {
-                    // Find nodes A, B, and C then perform a rotation
+                if (
+                    (current->parent->balance_factor == 2) ||
+                    (current->parent->balance_factor == -2)
+                ) {
+                    // Choose nodes A, B, and C then perform a rotation
                     avl_node* A = current->parent;
-                    avl_node* B = nullptr;
-                    avl_node* C = nullptr;
-                    avl_node* temp = start;
-                    while (temp) {
-                        if ((temp == A->left) || (temp == A->right)) {
-                            B = temp;
-                            break;
-                        }
-                        temp = temp->parent;
-                    }
+                    avl_node* B = (A->balance_factor == 2) ? A->left : A->right;
+                    // You need at least 3 nodes in the tree in order to do a rotation
                     if (!B) return;
-                    temp = start;
-                    while (temp) {
-                        if ((temp == B->left) || (temp == B->right)) {
-                            C = temp;
-                            break;
+                    if (
+                        ((A->balance_factor == -2) && (B->balance_factor <= 0)) ||
+                        ((A->balance_factor ==  2) && (B->balance_factor >= 0))
+                    ) {
+                        // Single rotation
+                        avl_node* C = (A->balance_factor == 2) ? B->left : B->right;
+                        // You need at least 3 nodes in the tree in order to do a rotation
+                        if (!C) return;
+                        avl_tree_rotate(root, A, B, C);
+                        if (A->balance_factor == -2) {
+                            // Left rotation
+                            if (!B->balance_factor) {
+                                // A's right subtree became higher than its left subtree,
+                                // and B's left subtree became higher than its right subtree.
+                                A->balance_factor = -1;
+                                B->balance_factor = 1;
+                            } else {
+                                // A's subtrees now both have the same height,
+                                // and B's subtrees now both have the same height.
+                                A->balance_factor = 0;
+                                B->balance_factor = 0;
+                            }
+                        } else {
+                            // Right rotation
+                            if (!B->balance_factor) {
+                                // A's left subtree became higher than its right subtree,
+                                // and B's right subtree became higher than its left subtree.
+                                A->balance_factor = 1;
+                                B->balance_factor = -1;
+                            } else {
+                                // A's subtrees now both have the same height,
+                                // and B's subtrees now both have the same height.
+                                A->balance_factor = 0;
+                                B->balance_factor = 0;
+                            }
                         }
-                        temp = temp->parent;
+                        // After a rotation, the tree's height does not change,
+                        // which means we don't update the ancestors.
+                        return;
                     }
+                    // Double rotation
+                    avl_node* C = (B->balance_factor == 1) ? B->left : B->right;
+                    // You need at least 3 nodes in the tree in order to do a rotation
                     if (!C) return;
                     avl_tree_rotate(root, A, B, C);
-                    // Update the balance factors of nodes A, B, and C.
-                    if (A->left && !A->right) {
-                        A->balance_factor = 1;
-                    } else if (!A->left && A->right) {
-                        A->balance_factor = -1;
+                    if (B->balance_factor == 1) {
+                        // Right-left rotation
+                        if (C->balance_factor > 0) {
+                            A->balance_factor = 0;
+                            B->balance_factor = -1;
+                        } else if (C->balance_factor < 0) {
+                            A->balance_factor = 1;
+                            B->balance_factor = 0;
+                        } else {
+                            A->balance_factor = 0;
+                            B->balance_factor = 0;
+                        }
                     } else {
-                        A->balance_factor = 0;
+                        // Left-right rotation
+                        if (C->balance_factor > 0) {
+                            A->balance_factor = -1;
+                            B->balance_factor = 0;
+                        } else if (C->balance_factor < 0) {
+                            A->balance_factor = 0;
+                            B->balance_factor = 1;
+                        } else {
+                            A->balance_factor = 0;
+                            B->balance_factor = 0;
+                        }
                     }
-                    if (B->left && !B->right) {
-                        B->balance_factor = 1;
-                    } else if (!B->left && B->right) {
-                        B->balance_factor = -1;
-                    } else {
-                        B->balance_factor = 0;
-                    }
-                    if (C->left && !C->right) {
-                        C->balance_factor = 1;
-                    } else if (!C->left && C->right) {
-                        C->balance_factor = -1;
-                    } else {
-                        C->balance_factor = 0;
-                    }
+
+                    C->balance_factor = 0;
+                    // After a rotation, the tree's height does not change,
+                    // which means we don't update the ancestors.
                     return;
                 }
             }
@@ -314,7 +359,7 @@ node_data avl_tree_get(avl_node* root, avl_node_key key, bool debug) {
             } else {
                 result = *current->data;
                 if (debug) {
-                    fprintf(stdout, "Found node with key = %d\n", current->balance_factor);
+                    fprintf(stdout, "Found node with balance factor = %d\n", current->balance_factor);
                 }
                 break;
             }
@@ -354,7 +399,8 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
             fprintf(stdout, ", name_len = %zu, ", target->data->name_len);
             fprintf(stdout, "balance_factor = %d\n", target->balance_factor);
         }
-        // Used to indicate where to start updating balance factors after deleting a node.
+        // Used to indicate where to start updating
+        // balance factors after deleting a node.
         avl_node* start = nullptr;
         if (!target->left && !target->right) {
             // 1. Target has no children
@@ -383,52 +429,49 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
             }
         } else if (target->left && !target->right) {
             // 2a. Target has just a left child
-            start = target->parent;
+            // Starting from the child, update the balance factors.
+            start = target->left;
+            // Since the child will be in the same position as target,
+            // update the child's balance factor relative
+            // to the target's current balance factor.
+            start->balance_factor = target->balance_factor;
+            // When you get rid of target, the left subtree shrinks.
+            start->balance_factor--;
             target->left->parent = target->parent;
             if (!target->parent) {
                 // Target is the root node
                 *root = target->left;
-                destroy_avl_node(target);
-                // Target has no ancestors to rebalance
-                return;
             } else {
                 // Target has a parent.
-                // Update the parent's balance factor,
-                // disconnect the parent from the target,
-                // then delete the target.
+                // Disconnect the target from the tree
+                // and replace it with its child.
                 if (target->parent->left == target) {
-                    // The parent's left subtree shrank
-                    start->balance_factor--;
                     target->parent->left = target->left;
                 } else {
-                    // The parent's right subtree shrank
-                    start->balance_factor++;
                     target->parent->right = target->left;
                 }
             }
             destroy_avl_node(target);
         } else if (!target->left && target->right) {
             // 2b. Target has just a right child
-            start = target->parent;
+            start = target->right;
+            // Since the child will be in the same position as target,
+            // the child's balance factor should be updated
+            // relative to the target's current balance factor.
+            start->balance_factor = target->balance_factor;
+            // When you get rid of target, the right subtree shrinks.
+            start->balance_factor++;
             target->right->parent = target->parent;
             if (!target->parent) {
                 // Target is the root node
                 *root = target->right;
-                destroy_avl_node(target);
-                // Target has no ancestors to rebalance
-                return;
             } else {
                 // Target has a parent.
-                // Update the parent's balance factor,
-                // disconnect the parent from the target,
-                // then delete the target.
+                // Disconnect the target from the tree
+                // and replace it with its child.
                 if (target->parent->left == target) {
-                    // The parent's left subtree shrank
-                    start->balance_factor--;
                     target->parent->left = target->right;
                 } else {
-                    // The parent's right subtree shrank
-                    start->balance_factor++;
                     target->parent->right = target->right;
                 }
             }
@@ -441,8 +484,12 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 smallest = smallest->left;
             }
             // After replacing target with smallest:
-            // 1. If the parent of smallest is target, then the nodes from smallest and its ancestors need their balance factors updated.
-            // 2. If the parent of smallest is not target, then the nodes from smallest's parent and its ancestors need their balance factors updated.
+            // 1. If the parent of smallest is target,
+            // then the nodes from smallest and its ancestors
+            // need their balance factors updated.
+            // 2. If the parent of smallest is not target,
+            // then the nodes from smallest's parent and its ancestors
+            // need their balance factors updated.
             if (!target->parent) {
                 // Target is the root node
                 if (smallest->parent == target) {
@@ -450,6 +497,11 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                     // Update the balance factor of the deepest leftmost node,
                     // then disconnect it from target, then delete target.
                     start = smallest;
+                    // The deepest leftmost node's balance factor gets updated
+                    // with respect to the target node's balance factor
+                    // because the deepest leftmost node is going to be
+                    // placed at the same position in the tree as the target node.
+                    smallest->balance_factor = target->balance_factor;
                     // The root's right subtree shrank
                     start->balance_factor++;
                     // Disconnect target from the tree,
@@ -469,6 +521,11 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                     start = smallest->parent;
                     // The left subtree of the deepest leftmost node's parent shrank
                     start->balance_factor--;
+                    // The deepest leftmost node's balance factor gets updated
+                    // with respect to the target node's balance factor
+                    // because the deepest leftmost node is going to be
+                    // placed at the same position in the tree as the target node.
+                    smallest->balance_factor = target->balance_factor;
                     // Disconnect target from the tree,
                     // put the deepest leftmost node in its place,
                     // and then destroy target.
@@ -500,6 +557,11 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                     // connect it to the target's children and parent,
                     // then disconnect it from target, then delete target.
                     start = smallest;
+                    // The deepest leftmost node's balance factor gets updated
+                    // with respect to the target node's balance factor
+                    // because the deepest leftmost node is going to be
+                    // placed at the same position in the tree as the target node.
+                    smallest->balance_factor = target->balance_factor;
                     // The right subtree of the target shrank
                     smallest->balance_factor++;
                     // Disconnect target from the tree,
@@ -518,6 +580,11 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                     start = smallest->parent;
                     // The left subtree of the deepest leftmost node's parent shrank
                     start->balance_factor--;
+                    // The deepest leftmost node's balance factor gets updated
+                    // with respect to the target node's balance factor
+                    // because the deepest leftmost node is going to be
+                    // placed at the same position in the tree as the target node.
+                    smallest->balance_factor = target->balance_factor;
                     // Disconnect target from the tree,
                     // put the deepest leftmost node in its place,
                     // and then destroy target.
@@ -537,7 +604,7 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 }
             }
         }
-        // TODO: implement rebalancing after node deletion
+        // Rebalance the tree after deleting target.
         if (!start) return;
         avl_node* current = start;
         avl_node* prev = nullptr;
@@ -574,19 +641,22 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
             // current->balance_factor > 1 or current->balance_factor < -1.
             // This means it needs to be rebalanced.
             avl_node* A = current;
-            avl_node* B = (A->balance_factor >= 2) ? A->left : A->right;
+            avl_node* B = (A->balance_factor == 2) ? A->left : A->right;
 
-            // You need at least 3 nodes in the subtree in order to do a rotation.
+            // You need at least 3 nodes in the tree in order to do a rotation.
             if (!B) break;
             if (!B->left && !B->right) break;
 
             // Single rotation
-            if (((A->balance_factor >= 2) && (B->balance_factor >= 0)) || ((A->balance_factor <= -2) && (B->balance_factor <= 0))) {
-                avl_node* subtree_root = avl_tree_rotate(root, A, B, (A->balance_factor == 2) ? B->left : B->right);
-                // You need at least 3 nodes in the subtree in order to do a rotation.
+            if (((A->balance_factor == 2) && (B->balance_factor >= 0)) || ((A->balance_factor == -2) && (B->balance_factor <= 0))) {
+                avl_node* C = (A->balance_factor == 2) ? B->left : B->right;
+                // You need at least 3 nodes in the tree in order to do a rotation.
+                if (!C) break;
+                avl_node* subtree_root = avl_tree_rotate(root, A, B, C);
+                // You need the subtree's root in order to continue updating balance factors.
                 if (!subtree_root) break;
 
-                if (B->balance_factor == 0) {
+                if (!B->balance_factor) {
                     // This implies that B had at least one child before the rotation,
                     // which means that after a single rotation,
                     // the child will now be connected to A.
@@ -594,11 +664,13 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                     // did not change after the rotation, which means B's ancestors
                     // should not have their balance factors updated.
                     if (A->balance_factor == 2) {
+                        // Right rotation occured.
                         // B's right child became A's left child,
                         // and B's right subtree now includes A and A's left child.
                         A->balance_factor = 1;
                         B->balance_factor = -1;
                     } else {
+                        // Left rotation occured.
                         // B's left child became A's right child,
                         // and B's left subtree now includes A and A's right child.
                         A->balance_factor = -1;
@@ -616,37 +688,58 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
                 current = subtree_root->parent;
                 continue;
             }
-
             // Double rotation
             avl_node* C = (B->balance_factor == 1) ? B->left : B->right;
-
             // You need at least 3 nodes in the tree in order to do a rotation.
             if (!C) break;
 
             avl_node* subtree_root = avl_tree_rotate(root, A, B, C);
-            // You need at least 3 nodes in the tree in order to do a rotation.
+            // We can't update the ancestors of the subtree without this pointer.
             if (!subtree_root) break;
 
-            if (C->balance_factor == 0) {
-                // C had a left and right child before the rotation.
-                // After the rotation, C's left child became B's right child,
-                // and C's right child became A's left child.
-                A->balance_factor = 0;
-                B->balance_factor = 0;
-            } else if (C->balance_factor == 1) {
-                // C had just a left child before the rotation.
-                // After the rotation, C's left child became B's right child,
-                // and A now just has its own right child.
-                A->balance_factor = -1;
-                B->balance_factor = 0;
+            if (B->balance_factor == 1) {
+                // Right-left rotation occured.
+                if (C->balance_factor == 0) {
+                    // C had a left and right child before the rotation.
+                    // After the rotation, C's left child became B's right child,
+                    // and C's right child became A's left child.
+                    A->balance_factor = 0;
+                    B->balance_factor = 0;
+                } else if (C->balance_factor == 1) {
+                    // C had just a left child before the rotation.
+                    // After the rotation, C's left child became B's right child,
+                    // and A now just has its own right child.
+                    A->balance_factor = 0;
+                    B->balance_factor = -1;
+                } else {
+                    // C had just a right child before the rotation.
+                    // After the rotation, C's right child became A's left child,
+                    // and B now just has its own left child.
+                    A->balance_factor = 1;
+                    B->balance_factor = 0;
+                }
             } else {
-                // C had just a right child before the rotation.
-                // After the rotation, C's right child became A's left child,
-                // and B now just has its own left child.
-                A->balance_factor = 0;
-                B->balance_factor = 1;
+                // Left-right rotation occured.
+                if (C->balance_factor == 0) {
+                    // C had a left and right child before the rotation.
+                    // After the rotation, C's left child became B's right child,
+                    // and C's right child became A's left child.
+                    A->balance_factor = 0;
+                    B->balance_factor = 0;
+                } else if (C->balance_factor == 1) {
+                    // C had just a left child before the rotation.
+                    // After the rotation, C's left child became B's right child,
+                    // and A now just has its own right child.
+                    A->balance_factor = -1;
+                    B->balance_factor = 0;
+                } else {
+                    // C had just a right child before the rotation.
+                    // After the rotation, C's right child became A's left child,
+                    // and B now just has its own left child.
+                    A->balance_factor = 0;
+                    B->balance_factor = 1;
+                }
             }
-
             // The height of the subtree decreased,
             // so we need to keep updating C's ancestors.
             C->balance_factor = 0;

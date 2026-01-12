@@ -121,12 +121,12 @@ void test_avl_tree_3(int argc, char* argv[argc+1]) {
     }
     for (size_t i = 0; i < num_args; ++i) {
         node_data result = avl_tree_get(tree, keys[i], true);
-        fprintf(stdout, "result.key = %zu, ", result.key);
-        if (result.name) {
-            fprintf(stdout, "result.name = ");
-            print_char_array(result.name, result.name_len, false);
-        }
-        fprintf(stdout, ", result.name_len = %zu\n", result.name_len);
+        // fprintf(stdout, "result.key = %zu, ", result.key);
+        // if (result.name) {
+        //     fprintf(stdout, "result.name = ");
+        //     print_char_array(result.name, result.name_len, false);
+        // }
+        // fprintf(stdout, ", result.name_len = %zu\n", result.name_len);
     }
     fprintf(stdout, "------------------------------------------------------------\n");
     for (size_t i = 0; i < num_args; ++i) {
@@ -139,13 +139,26 @@ void test_avl_tree_3(int argc, char* argv[argc+1]) {
 
 void test_avl_tree_4() {
     size_t keys[] = {
-        9013,
-        9773,
-        7350,
-        6212,
-        6893,
-        6321,
-        2871,
+        // 5438,
+        // 7647,
+        // 6742,
+        // 7908,
+        // 1468,
+        // 7097,
+        // 2946,
+        // 6464,
+        // 6446,
+        // 2090,
+        // 5160,
+
+        6857,
+        5731,
+        4359,
+        2011,
+        3865,
+        4392,
+        2877,
+        2663,
     };
     size_t num_keys = sizeof(keys) / sizeof(keys[0]);
     char name[] = {'a', '\0'};
