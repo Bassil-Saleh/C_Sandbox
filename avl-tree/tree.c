@@ -7,6 +7,8 @@
 #include "util.h"
 
 node_data* init_node_data(avl_node_key key, char* name, size_t name_len) {
+    /* Helper function used by init_avl_node.
+    ** Initialize internal data for an AVL tree node (key, name, etc.). */
     node_data* new = nullptr;
     if (key && name && name_len) {
         new = malloc(sizeof(node_data));
@@ -34,6 +36,10 @@ node_data* init_node_data(avl_node_key key, char* name, size_t name_len) {
 }
 
 void destroy_node_data(node_data* data) {
+    /* Helper function used by destroy_avl_node.
+    ** Destroy internal data used by an AVL node (name, key, etc.)
+    ** before destroy_avl_node deallocates other data such as
+    ** pointers to other nodes and its balance factor. */
     if (data) {
         free(data->name);
         free(data);
@@ -41,6 +47,8 @@ void destroy_node_data(node_data* data) {
 }
 
 avl_node* init_avl_node(node_data data) {
+    /* Helper function used by avl_tree_insert.
+    ** Initialize a new AVL node so it can be inserted into an AVL tree. */
     avl_node* new = nullptr;
     if (data.key && data.name && data.name_len) {
         new = malloc(sizeof(avl_node));
@@ -64,6 +72,11 @@ avl_node* init_avl_node(node_data data) {
 }
 
 void destroy_avl_node(avl_node* node) {
+    /* Helper function used by avl_tree_delete_node.
+    ** First deallocate internal data stored
+    ** by an AVL node (key, name, etc.), then
+    ** deallocate other data such as pointers
+    ** to other nodes and its balance factor. */
     if (node) {
         destroy_node_data(node->data);
         free(node);
@@ -71,6 +84,8 @@ void destroy_avl_node(avl_node* node) {
 }
 
 avl_node* avl_tree_rotate(avl_node** root, avl_node* A, avl_node* B, avl_node* C) {
+    /* Helper function used by avl_tree_insert, avl_tree_delete_node.
+    ** Rotate 3 nodes in an AVL tree and update the tree's root if necessary. */
     avl_node* subtree_root = nullptr;
     if (root && *root && A && B && C) {
         // Rotation cases
@@ -176,6 +191,9 @@ avl_node* avl_tree_rotate(avl_node** root, avl_node* A, avl_node* B, avl_node* C
 }
 
 void avl_tree_insert(avl_node** root, node_data data) {
+    /* Insert a single node into an AVL tree,
+    ** update its ancestors where necessary,
+    ** and if necessary, perform an appropriate rotation. */
     if (root && *root && data.key && data.name && data.name_len) {
         avl_node* current = *root;
         while (current->left || current->right) {
@@ -202,7 +220,7 @@ void avl_tree_insert(avl_node** root, node_data data) {
         // Note that start begins at the inserted node
         // because the way balance factors are updated
         // depends on whether the ancestor's child
-        /// (on the path from the inserted node to the root node)
+        // (on the path from the inserted node to the root node)
         // is a left child or right child.
         avl_node* start = nullptr;
         if (data.key < current->data->key) {
@@ -345,6 +363,11 @@ void avl_tree_insert(avl_node** root, node_data data) {
 }
 
 node_data avl_tree_get(avl_node* root, avl_node_key key, bool debug) {
+    /* Given a key and the root of an AVL tree,
+    ** search the tree for a node with said key,
+    ** and if it exists, retrieve internal data
+    ** held by the AVL node (key, name, etc.).
+    ** (except data such as pointers to other nodes). */
     node_data result = { };
     size_t num_traversed = 0;
     if (root && key) {
@@ -372,6 +395,11 @@ node_data avl_tree_get(avl_node* root, avl_node_key key, bool debug) {
 }
 
 void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
+    /* Given a key and the root of an AVL tree,
+    ** search the tree for a node with said key,
+    ** and if it exists, delete said node from the tree,
+    ** update its ancestors where necessary,
+    ** and if necessary, perform appropriate rotation(s). */
     if (root && *root && key) {
         avl_node* target = *root;
         while (target) {
@@ -751,6 +779,8 @@ void avl_tree_delete_node(avl_node** root, avl_node_key key, bool debug) {
 }
 
 void destroy_avl_tree(avl_node* root, bool debug) {
+    /* Given the root of an AVL tree,
+    ** deallocate the entire tree and all its data. */
     if (root) {
         // Post-order traversal of AVL tree is used when deleting nodes.
         // Each node is pushed twice because:
