@@ -155,9 +155,10 @@ void test_avl_tree_4() {
     if (!keys) return;
     // Allocation succeeded
     for (size_t i = 0; i < num_keys; ++i) {
-        keys[i] = (rand() % 500000) + 1;
+        keys[i] = (rand() % 10000000) + 1;
     }
 
+    // Insert the first 4000
     avl_node* tree = init_avl_node(
         (node_data) {
             .key = keys[0],
@@ -165,7 +166,7 @@ void test_avl_tree_4() {
             .name_len = strlen("test") + 1,
         }
     );
-    for (size_t i = 1; i < num_keys; ++i) {
+    for (size_t i = 1; i < 4000; ++i) {
         avl_tree_insert(
             &tree,
             (node_data) {
@@ -175,18 +176,45 @@ void test_avl_tree_4() {
             }
         );
     }
-    for (size_t i = 0; i < num_keys; ++i) {
-        node_data result = avl_tree_get(tree, keys[i], true);
-        // fprintf(stdout, "result.key = %zu, ", result.key);
-        // if (result.name) {
-        //     fprintf(stdout, "result.name = ");
-        //     print_char_array(result.name, result.name_len, false);
-        // }
-        // fprintf(stdout, ", result.name_len = %zu\n", result.name_len);
+    // Retrieve the first 4000
+    for (size_t i = 0; i < 4000; ++i) {
+        avl_tree_get(tree, keys[i], true);
     }
     fprintf(stdout, "------------------------------------------------------------\n");
-    for (size_t i = 0; i < num_keys; ++i) {
+    // Delete the first 3000
+    for (size_t i = 0; i < 3000; ++i) {
         avl_tree_delete_node(&tree, keys[i], true);
+    }
+    fprintf(stdout, "------------------------------------------------------------\n");
+    // Retrieve the remaining 1000
+    for (size_t i = 3000; i < 4000; ++i) {
+        avl_tree_get(tree, keys[i], true);
+    }
+    fprintf(stdout, "------------------------------------------------------------\n");
+    // Insert the last 6000
+    for (size_t i = 4000; i < num_keys; ++i) {
+        avl_tree_insert(
+            &tree,
+            (node_data) {
+                .key = keys[i],
+                .name = "test",
+                .name_len = strlen("test") + 1,
+            }
+        );
+    }
+    // Retrieve the last 6000
+    for (size_t i = 4000; i < num_keys; ++i) {
+        avl_tree_get(tree, keys[i], true);
+    }
+    fprintf(stdout, "------------------------------------------------------------\n");
+    // Delete the first 4000 out of the last 6000
+    for (size_t i = 4000; i < 8000; ++i) {
+        avl_tree_delete_node(&tree, keys[i], true);
+    }
+    fprintf(stdout, "------------------------------------------------------------\n");
+    // Retrieve the last 2000 out of the last 6000
+    for (size_t i = 8000; i < num_keys; ++i) {
+        avl_tree_get(tree, keys[i], true);
     }
 
     destroy_avl_tree(tree, true);
