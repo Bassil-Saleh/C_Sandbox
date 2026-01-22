@@ -1,6 +1,7 @@
 #include "test.h"
 #include "hashmap.h"
 #include "hash.h"
+#include "node.h"
 #include "util.h"
 #include <time.h>
 #include <stdlib.h>
@@ -68,7 +69,7 @@ void test_hashmap1(int argc, char* argv[argc+1], bool verbose) {
             .str = argv[indices[i]],
             .str_len = strlen(argv[indices[i]]) + 1, // +1 for null character
         };
-        hashmap_insert(&map, data, polynomial_rolling_hash);
+        hashmap_insert(&map, data, polynomial_rolling_hash, node_data_matches);
     }
     // Randomly shuffle the order of deletion
     if (verbose) {
@@ -129,7 +130,7 @@ void test_hashmap2(int argc, char* argv[argc+1], bool verbose) {
             .str = argv[indices[i]],
             .str_len = strlen(argv[indices[i]]) + 1, // +1 for null character
         };
-        hashmap_insert(&map, data, polynomial_rolling_hash);
+        hashmap_insert(&map, data, polynomial_rolling_hash, node_data_matches);
         num_inserted++;
     }
 
@@ -220,7 +221,7 @@ void test_hashmap3(int argc, char* argv[argc+1], size_t map_len, bool verbose) {
             .str = argv[indices[i]],
             .str_len = strlen(argv[indices[i]]) + 1, // +1 for null character
         };
-        hashmap_insert(&map, data, polynomial_rolling_hash);
+        hashmap_insert(&map, data, polynomial_rolling_hash, node_data_matches);
         num_inserted++;
     }
 
@@ -312,7 +313,7 @@ void test_hashmap4(int argc, char* argv[argc+1], size_t map_len, bool verbose) {
             .str = argv[indices[i]],
             .str_len = strlen(argv[indices[i]]) + 1, // +1 for null character
         };
-        hashmap_insert(&map, data, polynomial_rolling_hash);
+        hashmap_insert(&map, data, polynomial_rolling_hash, node_data_matches);
         num_inserted++;
     }
 
