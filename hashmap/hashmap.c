@@ -66,8 +66,9 @@ hashmap init_hashmap(size_t max_len) {
     return new;
 }
 
-void hashmap_insert(hashmap* map, node_data data, size_t (*hash)(node_data d, size_t m)) {
+void hashmap_insert(hashmap* map, node_data data, size_t (*hash)(node_data d, size_t m), bool (*compare)(node_data a, node_data b)) {
     /* Allocate memory for a new hashmap_node struct
+    ** (assuming a node with the same data does not exist)
     ** and insert it into the given hashmap struct. */
     if (map && map->array && map->array_len && data.str && data.str_len && hash) {
         size_t target = hash(data, map->array_len);
@@ -80,8 +81,19 @@ void hashmap_insert(hashmap* map, node_data data, size_t (*hash)(node_data d, si
             // Allocation succeeded
         } else {
             // Collision
+            // If there exists a node with the same data,
+            // don't insert a duplicate into the hashmap.
+            if (compare(data, *(current->data))) {
+                return;
+            }
             while (current->next) {
+                if (compare(data, *(current->data))) {
+                    return;
+                }
                 current = current->next;
+            }
+            if (compare(data, *(current->data))) {
+                return;
             }
             current->next = init_hashmap_node(data);
             // Allocation failed

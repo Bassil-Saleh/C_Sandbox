@@ -31,7 +31,7 @@ void destroy_hashmap(hashmap*);
 
 /* Given a node_data struct, create a hashmap node for it 
 ** and insert it into the given hashmap */
-void hashmap_insert(hashmap*, node_data, size_t(*hash)(node_data, size_t));
+void hashmap_insert(hashmap*, node_data, size_t(*hash)(node_data, size_t), bool(*compare)(node_data, node_data));
 /* Given a node_data struct, search for a hashmap node in 
 ** the given hashmap with matching data contents and 
 ** return those contents if they exist */
