@@ -70,7 +70,7 @@ void hashmap_insert(hashmap* map, node_data data, size_t (*hash)(node_data d, si
     /* Allocate memory for a new hashmap_node struct
     ** (assuming a node with the same data does not exist)
     ** and insert it into the given hashmap struct. */
-    if (map && map->array && map->array_len && data.str && data.str_len && hash) {
+    if (map && map->array && map->array_len && data.str && data.str_len && hash && compare) {
         size_t target = hash(data, map->array_len);
         hashmap_node* current = map->array[target];
         if (!current) {
